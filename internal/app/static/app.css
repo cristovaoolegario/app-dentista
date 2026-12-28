@@ -1,0 +1,41 @@
+/* O que o produto tem e a demonstração não: a entrada e os formulários de página inteira. */
+.fraco { color: var(--fraco); }
+.berinjela { width: 24px; height: 24px; color: var(--berinjela); }
+.marca { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+.marca .icone { width: 26px; height: 26px; }
+strong { font-weight: 600; }
+
+/* Entrar */
+.entrada { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; padding: 0; background: #fff; }
+.entrada > header { display: flex; flex-direction: column; padding: 48px 56px; background: var(--berinjela); color: #fff; }
+.entrada > header img { display: block; width: 100%; max-width: 560px; height: auto; margin: auto; }
+.entrada > main { align-content: center; padding: 48px 56px; }
+.entrada > main > div { width: 100%; max-width: 440px; margin: 0 auto; }
+.entrada h1 { margin-bottom: 8px; font-size: 32px; line-height: 1.15; }
+.entrada p { overflow-wrap: anywhere; }
+.entrada form { display: grid; gap: 16px; margin: 28px 0 24px; }
+.entrada form.botoes { display: flex; margin-top: 24px; }
+
+/* Primeiro acesso e Ajustes */
+.topo { padding: 20px 32px; background: var(--berinjela); color: #fff; }
+.primeiro #tela { max-width: 640px; margin: 0 auto; padding: 40px 24px 56px; }
+.estreita { max-width: 640px; }
+.media { max-width: 760px; }
+.formulario { display: grid; gap: 20px; padding: 24px; }
+.formulario input:not([type=checkbox]) { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; }
+.formulario input[aria-invalid] { border-color: #a5230f; box-shadow: inset 0 0 0 1px #a5230f; }
+.formulario .dica, .formulario .erro { margin-top: 6px; }
+.formulario .salvar { margin: 0; }
+.lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+
+@media (max-width: 860px) {
+  .entrada { display: block; }
+  .entrada > header { padding: 24px 20px; }
+  .entrada > header img { max-width: 302px; margin: 28px auto 0; }
+  .entrada > main { padding: 28px 20px; }
+  .topo { display: none; }
+  .primeiro #tela { max-width: none; padding: 0; }
+  .estreita, .media { max-width: none; }
+  .formulario { padding: 16px; }
+}
+.nome p { overflow-wrap: anywhere; }

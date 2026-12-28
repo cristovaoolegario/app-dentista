@@ -2,9 +2,9 @@
 
 App para o dentista que atende sozinho ou em consultório pequeno: odontograma, plano de tratamento, retornos e caixa. Ele escreve o que fez no atendimento e a ficha se atualiza.
 
-O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e a [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. Depois vem o produto.
+O nome é provisório. Há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e a [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. O produto está no começo: já dá para entrar e abrir o consultório.
 
-## Ver no computador
+## Ver a apresentação e a demonstração
 
 Só precisa do Go.
 
@@ -18,14 +18,43 @@ Abra http://127.0.0.1:8091. Para gerar os arquivos do site, use uma pasta nova o
 go run ./cmd/site -out dist
 ```
 
+## Rodar o produto
+
+Precisa do Go e do Docker com Compose. Em bash:
+
+```
+docker compose up -d
+export ADMIN_DATABASE_URL=postgres://postgres:dev@localhost:5432/app
+export DATABASE_URL=postgres://app_user:dev@localhost:5432/app
+APP_DB_PASSWORD=dev go run ./cmd/app migrate
+go run ./cmd/app serve
+```
+
+Abra http://localhost:8080, peça o link e leia-o em http://localhost:8025, que apanha os e-mails em vez de os enviar.
+
+| Variável | Para quê | Se faltar |
+| --- | --- | --- |
+| `DATABASE_URL` | `serve`, como `app_user` | erro |
+| `ADMIN_DATABASE_URL` | `migrate`, como dono das tabelas | erro |
+| `APP_DB_PASSWORD` | `migrate` define a senha do `app_user` | não mexe na senha |
+| `APP_URL` | endereço público, usado nos links; com `https://` o cookie é `Secure` e o e-mail exige TLS | `http://localhost:8080` |
+| `ADDR` | onde o servidor ouve | `127.0.0.1:8080` |
+| `SMTP_ADDR`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | envio de e-mail | o Mailpit local |
+| `BEHIND_PROXY` | com `true`, o limite de tentativas conta o último IP de `X-Forwarded-For` | conta o IP da ligação |
+
+`cmd/app` é o comando, `internal/app` as páginas e as rotas, `internal/mail` o e-mail e `db` as migrações e as consultas. `internal/store` é gerado: depois de mudar `db`, corra `sqlc generate`.
+
+Quem separa os consultórios é o Postgres, linha a linha. O servidor liga-se como `app_user`, diz ao banco quem está pedindo, e recusa arrancar como dono das tabelas.
+
 ## Testar
 
 ```
 go test ./...
-go test -tags e2e ./e2e
+go test -tags e2e ./e2e       # apresentação e demonstração
+go test -tags e2e ./e2e/app   # produto; precisa do docker compose up -d
 ```
 
-O segundo comando abre o site em um navegador de verdade. Na primeira vez, baixa o navegador. Para guardar imagens das telas, defina `SHOTS` com o caminho de uma pasta.
+Os dois últimos abrem um navegador de verdade. Na primeira vez, baixa o navegador. Para guardar imagens das telas, defina `SHOTS` com o caminho de uma pasta.
 
 ## Demonstração
 

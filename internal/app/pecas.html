@@ -1,0 +1,25 @@
+{{define "cabeca-html" -}}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.}} · Ficha do dentista</title>
+<meta name="theme-color" content="#4b1742">
+<link rel="icon" href="/static/icone.svg">
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/demo.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+{{- end}}
+
+{{define "marca" -}}
+<p class="marca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-7-2-7 3 0 4 2 4 2.6 11 1.8 1 2.2-6 4.4-6s2.6 7 4.4 6c.6-7 2.6-7 2.6-11 0-5-5-4.6-7-3z"/></svg>Ficha do dentista</p>
+{{- end}}
+
+{{define "menu" -}}
+<nav id="menu" aria-label="Menu">
+<a href="/hoje"{{if eq . "hoje"}} aria-current="page"{{end}}><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hoje</span></a>
+<a href="/ajustes"{{if eq . "ajustes"}} aria-current="page"{{end}}><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Ajustes</span></a>
+</nav>
+{{- end}}

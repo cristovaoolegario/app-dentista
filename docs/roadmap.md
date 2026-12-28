@@ -10,8 +10,8 @@ Atualizado em 28/12/2026.
 
 | | |
 | --- | --- |
-| Fase | Demonstração completa, com pacientes inventados e sem servidor |
-| A seguir | [Validar com dentistas](#validação) |
+| Fase | Demonstração completa e no ar; produto começado, ainda só no computador de quem programa |
+| A seguir | [Fichas](#fichas), guardadas de verdade; em paralelo, [validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
 | O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
@@ -19,9 +19,9 @@ Atualizado em 28/12/2026.
 
 1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
 2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
-3. **Base do produto:** servidor, banco de dados, entrada por e-mail e primeiro acesso.
+3. **Fichas:** criar, editar e procurar pacientes; imagens depois.
 4. **O que a demonstração já mostra**, agora guardado de verdade.
-5. **Fichas:** criar, editar e imagens.
+5. **O resto da base do produto.**
 6. **Ajustes, tabela de preços e quem usa.**
 7. **Pôr no ar** e fazer um piloto.
 
@@ -53,7 +53,8 @@ Atualizado em 28/12/2026.
 
 ### Ajustes
 
-- [ ] Dados do consultório, dias, horário e almoço, que definem o que aparece livre na agenda
+- [x] Nome, CRO, WhatsApp e dias de atendimento ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
+- [ ] Endereço, horário e almoço, que definem o que aparece livre na agenda
 - [ ] Textos das mensagens: passou da hora, confirmar horário, orçamento sem resposta e pagamento atrasado
 - [ ] Tabela de preços: preço, tempo na agenda e prazo de volta de cada tratamento, e tratamento novo
 - [ ] Mudar um preço não altera os planos já enviados
@@ -74,9 +75,12 @@ Atualizado em 28/12/2026.
 
 ### Base do produto
 
-- [ ] Servidor e Postgres, com os dados de cada consultório separados
-- [ ] Entrar por link no e-mail ou com o Google, sem senha
-- [ ] Primeiro acesso, com o aceite dos termos
+- [x] Servidor e Postgres, com os dados de cada consultório separados ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
+- [x] Entrar por link no e-mail, sem senha, e sair ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
+- [x] Primeiro acesso, e os mesmos dados em Ajustes ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
+- [ ] Entrar com o Google
+- [ ] Aceite dos termos no primeiro acesso, quando os textos existirem. Sem ele, ninguém de fora entra
+- [ ] Fuso de cada consultório; por enquanto, todos usam a hora de Brasília
 - [ ] Aviso de que não salvou, sem perder o texto
 - [ ] Sem internet: ler o que está na tela, sem poder salvar
 - [ ] Registro de quem viu e mudou cada ficha

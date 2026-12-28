@@ -1,0 +1,39 @@
+{{template "cabeca-html" "Entrar"}}
+<body class="entrada">
+<header>
+{{template "marca"}}
+<img src="/static/arcadas.svg" alt="" width="362" height="156">
+</header>
+<main>
+<div>
+{{if .Token -}}
+<h1>Falta só confirmar</h1>
+<p class="fraco">Toque para entrar neste aparelho.</p>
+<form method="post" action="/auth/session">
+<input type="hidden" name="token" value="{{.Token}}">
+<button class="botao principal">Entrar</button>
+</form>
+{{- else if .Sent -}}
+<h1>Abra o seu e-mail</h1>
+<p role="status">Mandamos um link para <strong>{{.Email}}</strong>. Ele vale por 15 minutos e só funciona uma vez.</p>
+<form method="post" action="/auth/link" class="botoes">
+<input type="hidden" name="email" value="{{.Email}}">
+<button class="botao">Mandar de novo</button>
+<a class="botao texto" href="/entrar">Usar outro e-mail</a>
+</form>
+<p class="fraco">Se não chegar em dois minutos, olhe a caixa de spam.</p>
+{{- else -}}
+<h1>Entrar</h1>
+<p class="fraco">Não tem senha. O link chega no seu e-mail.</p>
+<form method="post" action="/auth/link">
+<label class="campo" for="email">E-mail
+<input id="email" type="email" name="email" value="{{.Email}}" required autocomplete="email" maxlength="254"{{if .Error}} aria-describedby="erro" autofocus{{end}}></label>
+{{with .Error}}<p class="erro" id="erro" role="alert">{{.}}</p>{{end}}
+<button class="botao principal">Receber o link</button>
+</form>
+<p>Primeira vez? É o mesmo caminho.</p>
+{{- end}}
+</div>
+</main>
+</body>
+</html>

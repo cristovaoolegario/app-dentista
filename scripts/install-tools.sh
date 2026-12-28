@@ -34,6 +34,10 @@ for tool in "$@"; do
       f=trivy_0.77.0_Linux-64bit.tar.gz
       fetch aquasecurity/trivy v0.77.0 $f c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
       tar -xzf "$tmp/$f" -C "$dest" trivy ;;
+    sqlc)
+      f=sqlc_1.32.0_linux_amd64.tar.gz
+      fetch sqlc-dev/sqlc v1.32.0 $f 5e7d5d0b13627b92b57f742a7ffeec3bcbf55ffbd99d7df3b70db4a38546fd91
+      tar -xzf "$tmp/$f" -C "$dest" sqlc ;;
     *) echo "ferramenta desconhecida: $tool" >&2; exit 1 ;;
   esac
 done
