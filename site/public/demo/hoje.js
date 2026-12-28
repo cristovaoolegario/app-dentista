@@ -1,7 +1,8 @@
 // Hoje: quem é o próximo, o dia inteiro e o que ficou por registrar.
 import { dente } from '../static/dente.js';
+import { marcas } from './boca.js';
 import { estadoDe } from './agenda.js';
-import { atrasadas, dia, marcas, nomeDaParcela, paciente, proximaConsulta, recomeca, retornos } from './dados.js';
+import { atrasadas, dia, nomeDaParcela, paciente, proximaConsulta, recomeca, retornos } from './dados.js';
 import { curta, daquiA, haDias, hora } from './datas.js';
 import { reais } from './dinheiro.js';
 import { e, icone } from './dom.js';

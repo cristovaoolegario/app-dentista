@@ -37,7 +37,7 @@ const lados = {
   meio: 'M9 9H19V19H9Z',
 };
 
-const quadrante = (n) => ((Math.floor(n / 10) - 1) % 4) + 1;
+export const quadrante = (n) => ((Math.floor(n / 10) - 1) % 4) + 1;
 export const deLeite = (n) => n > 50;
 export const inferior = (n) => quadrante(n) > 2;
 // O odontograma vê-se de frente: a direita do paciente fica à esquerda da tela.

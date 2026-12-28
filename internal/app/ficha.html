@@ -1,23 +1,43 @@
 {{template "cabeca-html" .Name}}
-<body data-acoes="true">
+<body data-acoes="true" data-hoje="{{.Today}}">
 {{template "lateral" .}}
 <div id="tela">
 <header class="cabeca">
 <a class="voltar" href="/pacientes" aria-label="Voltar para Pacientes">{{template "seta"}}<span class="so-pc">Pacientes</span></a>
 <div class="nome"><h1>{{.Name}}</h1><p>{{.Sub}}</p></div>
 <a class="botao" href="/pacientes/{{.ID}}/editar"><span class="so-celular">Editar</span><span class="so-pc">Editar dados</span></a>
+<div class="acoes"><a class="botao principal" href="/pacientes/{{.ID}}/atendimento"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Registrar atendimento</a></div>
 </header>
 <main>
 {{with .Saved}}<p class="salvo" role="status"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>{{.}}</span></p>{{end}}
 {{if .Alert}}<p class="alerta"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.300v.2"/></svg><span><strong>{{.Alert}}.</strong>{{range .AlertRest}} {{.}}.{{end}}</span></p>{{end}}
+<section class="cartao boca-toda" id="boca"><h2>Odontograma</h2><noscript><p class="vazio">Para ver e marcar os dentes, ligue o JavaScript neste navegador.</p></noscript></section>
+<div class="colunas">
+<div class="cartao">
+<section id="fazer"><h2>A fazer</h2></section>
+{{if .Recalls}}<section><h2>Retorno</h2>
+{{range .Recalls}}<div class="linha"><div class="oque"><strong>{{.Title}}</strong><span>{{.Agreed}}</span></div>
+<form method="post" action="/pacientes/{{$.ID}}/retornos/{{.ID}}"><button class="botao texto" aria-label="Já voltou: {{.Title}}">Já voltou</button></form></div>
+{{end}}</section>{{end}}
+</div>
+<section class="cartao"><h2>Atendimentos</h2>
+{{range .Visits}}<article class="atendimento"><strong>{{.Day}}</strong>
+<p>{{.Text}}</p>
+{{if .Changes}}<ul class="mudancas">{{range .Changes}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{range .Corrections}}<div class="correcao"><strong>Correção de {{.When}}</strong><p>{{.Text}}</p><p class="autor">{{.Author}}</p></div>{{end}}
+<div class="pe"><p class="autor">{{.Author}}</p><a class="botao texto" href="/pacientes/{{$.ID}}/atendimentos/{{.ID}}/corrigir" aria-label="Corrigir o atendimento de {{.Day}}">Corrigir</a></div></article>
+{{else}}<p class="vazio">O que você registrar aparece aqui.</p>{{end}}</section>
+</div>
 <div class="colunas">
 <section class="cartao"><h2>Saúde</h2>
 <dl class="dados">{{range .Health}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl></section>
 <section class="cartao"><h2>Dados</h2>
 <dl class="dados">{{range .Data}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl></section>
 </div>
-<p class="fraco">O odontograma, o plano e os atendimentos são as próximas partes desta ficha.</p>
 </main>
 </div>
+<form id="marcar" method="post" action="/pacientes/{{.ID}}/dentes" hidden><input type="hidden" name="mudancas"></form>
+<script type="application/json" id="dados">{{.Chart}}</script>
+<script type="module" src="/static/ficha.js"></script>
 </body>
 </html>

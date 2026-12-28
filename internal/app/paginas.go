@@ -19,8 +19,9 @@ var files embed.FS
 
 var pages = template.Must(template.ParseFS(files, "*.html"))
 
-// Só ficheiros nossos, sem código nem estilos dentro do HTML.
-const policy = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+// Só ficheiros nossos, sem código nem estilos dentro do HTML, e sem connect-src: o
+// código das páginas não fala com servidor nenhum, só preenche formulários.
+const policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 
 func render(w http.ResponseWriter, status int, name string, data any) {
 	h := w.Header()
@@ -39,11 +40,14 @@ type asset struct {
 	mime, etag string
 }
 
+// shared é o que o produto usa da demonstração tal como está.
+var shared = []string{"demo.css", "boca.js", "datas.js", "dom.js", "leitor.js", "leitura.js", "pecas.js", "tratamentos.js"}
+
 // static serve os ficheiros do produto e os que ele partilha com a apresentação e
 // a demonstração. O navegador guarda-os, mas pergunta sempre se mudaram: uma
 // versão nova nunca fica com estilos antigos.
 func static() http.HandlerFunc {
-	types := map[string]string{".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml"}
+	types := map[string]string{".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".js": "text/javascript; charset=utf-8"}
 	assets := map[string]asset{}
 	add := func(from fs.FS, pattern string) {
 		names, err := fs.Glob(from, pattern)
@@ -60,11 +64,16 @@ func static() http.HandlerFunc {
 				panic(err)
 			}
 			sum := sha256.Sum256(body)
+			if _, taken := assets[path.Base(name)]; taken {
+				panic("dois ficheiros com o nome " + path.Base(name)) // iriam para o mesmo endereço
+			}
 			assets[path.Base(name)] = asset{body, kind, `"` + hex.EncodeToString(sum[:8]) + `"`}
 		}
 	}
 	add(site.Files(), "static/*")
-	add(site.Files(), "demo/demo.css")
+	for _, name := range shared {
+		add(site.Files(), "demo/"+name)
+	}
 	add(files, "static/*")
 	return func(w http.ResponseWriter, r *http.Request) {
 		a, ok := assets[r.PathValue("file")]

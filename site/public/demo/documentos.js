@@ -1,10 +1,11 @@
 // Atestado, declaração, orientações, termo, encaminhamento e recibo, com os dados da ficha.
 // São modelos: o dentista lê e responde pelo que assina.
-import { consulta, consultorio, documento, documentos, guardaRascunho, mudaConsultorio, paciente, pendentes, rascunho, salvaDocumento, temCRO } from './dados.js';
+import { pendentes } from './boca.js';
+import { consulta, consultorio, documento, documentos, guardaRascunho, mudaConsultorio, paciente, rascunho, salvaDocumento, temCRO, pessoas } from './dados.js';
 import { comAno, dataValida, hoje, hora, porExtenso, quando } from './datas.js';
 import { extenso, leReais, reais, reaisPorExtenso } from './dinheiro.js';
 import { e, icone } from './dom.js';
-import { caixinha, campo, linha, listaDe, painel, pessoas } from './pecas.js';
+import { caixinha, campo, linha, listaDe, painel } from './pecas.js';
 import { maiuscula, titulo } from './tratamentos.js';
 
 const data = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s ?? '') && dataValida(...s.split('-').map(Number)) ? s : null);

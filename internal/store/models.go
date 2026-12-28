@@ -55,6 +55,18 @@ type PatientLog struct {
 	At        pgtype.Timestamptz
 	Kind      string
 	Before    []byte
+	What      string
+	Item      pgtype.UUID
+}
+
+type Recall struct {
+	ID        pgtype.UUID
+	PatientID pgtype.UUID
+	VisitID   pgtype.UUID
+	Reason    string
+	Due       pgtype.Date
+	ClosedOn  pgtype.Date
+	CreatedAt pgtype.Timestamptz
 }
 
 type Session struct {
@@ -63,10 +75,50 @@ type Session struct {
 	ExpiresAt pgtype.Timestamptz
 }
 
+type Treatment struct {
+	ID        pgtype.UUID
+	PatientID pgtype.UUID
+	Kind      string
+	Tooth     pgtype.Int2
+	Faces     []string
+	Material  string
+	State     string
+	DoneOn    pgtype.Date
+	Sessions  int16
+	Planned   int16
+	StartedOn pgtype.Date
+	FoundOn   pgtype.Date
+	Removed   bool
+	CreatedAt pgtype.Timestamptz
+}
+
 type User struct {
 	ID        pgtype.UUID
 	Email     string
 	Name      string
+	Cro       string
+	CreatedAt pgtype.Timestamptz
+}
+
+type Visit struct {
+	ID        pgtype.UUID
+	PatientID pgtype.UUID
+	Day       pgtype.Date
+	Body      string
+	Changes   []byte
+	AuthorID  pgtype.UUID
+	Author    string
+	Cro       string
+	CreatedAt pgtype.Timestamptz
+}
+
+type VisitCorrection struct {
+	ID        pgtype.UUID
+	VisitID   pgtype.UUID
+	PatientID pgtype.UUID
+	Body      string
+	AuthorID  pgtype.UUID
+	Author    string
 	Cro       string
 	CreatedAt pgtype.Timestamptz
 }

@@ -1,7 +1,8 @@
 // A ficha: odontograma, plano, retorno e atendimentos.
-import { dente, deLeite, nome } from '../static/dente.js';
+import { dente, deLeite, nome, quadrante } from '../static/dente.js';
+import { marcas } from './boca.js';
 import { painelMarcar } from './agenda.js';
-import { consulta, doPlano, marcas, mudaTratamento, nasceu, naFase, paciente, porMarcar, retornoDe, situacao } from './dados.js';
+import { consulta, doPlano, mudaTratamento, nasceu, naFase, paciente, porMarcar, retornoDe, situacao } from './dados.js';
 import { completa, haDias, hoje, porExtenso, quando } from './datas.js';
 import { reais } from './dinheiro.js';
 import { novoDocumento } from './documentos.js';
@@ -9,10 +10,8 @@ import { e, icone } from './dom.js';
 import { desenho, legenda, linha, odontograma, painelTratamento } from './pecas.js';
 import { comecado, feitoEm, frase, maiuscula, tipos, titulo } from './tratamentos.js';
 
-const quadranteDe = (n) => ((Math.floor(n / 10) - 1) % 4) + 1;
-
 let vista = {};
-export const escolhe = (id, n) => { vista = { id, dente: n, quadrante: quadranteDe(n) }; };
+export const escolhe = (id, n) => { vista = { id, dente: n, quadrante: quadrante(n) }; };
 
 function comeca(id, p) {
   const doDia = p.tratamentos.find((t) => t.id === consulta(id)?.tratamento && t.dente);
@@ -54,7 +53,7 @@ export function telaFicha(id, mostrar) {
         e('div', { class: 'titulo' }, e('h2', {}, 'Odontograma'), legenda(),
           e('div', { class: 'denticao', role: 'group', 'aria-label': 'Dentição' }, [['leite', 'De leite'], ['mista', 'Mista'], ['adulto', 'Adulto']].map(([k, r]) =>
             e('button', { type: 'button', id: `d-${k}`, 'aria-pressed': String(k === denticao), on: { click: () => muda({ denticao: k }) } }, r)))),
-        odontograma(p, { denticao, escolhido: vista.dente, quadrante: vista.quadrante, escolher: (n) => muda({ dente: n, quadrante: quadranteDe(n) }), verQuadrante: (q) => muda({ quadrante: q }) }),
+        odontograma(p, { denticao, escolhido: vista.dente, quadrante: vista.quadrante, escolher: (n) => muda({ dente: n, quadrante: quadrante(n) }), verQuadrante: (q) => muda({ quadrante: q }) }),
         detalheDoDente(id, p, vista.dente, mostrar)),
       e('div', { class: 'colunas' },
         e('div', { class: 'cartao' },

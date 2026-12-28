@@ -1,7 +1,6 @@
 // Pedaços de tela usados em mais de um lugar.
 import { dente, deLeite, direitaDoPaciente, existe, faces, inferior, nome } from '../static/dente.js';
-import { atualizaPasseio } from './passeio.js';
-import { marcas, pacientes, presente } from './dados.js';
+import { marcas, presente } from './boca.js';
 import { e, icone } from './dom.js';
 import { comDente, comMaterial, lista, maiuscula, nomesDasFaces, tipos } from './tratamentos.js';
 
@@ -11,17 +10,19 @@ export const linha = (imagem, forte, fraco, fim) => e('div', { class: 'linha' },
 
 const ate = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
-// Os quatro quadrantes, na ordem em que se veem: 1 e 2 em cima, 4 e 3 embaixo.
+// Os quatro quadrantes, na ordem em que se veem: 1 e 2 em cima, 4 e 3 embaixo. Com
+// `porNascer`, mostra também o próximo molar de cada lado, para se poder dizer que nasceu.
 export function quadrantes(p, denticao) {
+  const ultimo = p.porNascer ? Math.min(8, Math.max(5, ...p.nascidos.map((n) => n % 10)) + 1) : 0;
   return [1, 2, 4, 3].map((q) => {
     const n = denticao === 'leite' ? ate(5).map((d) => (q + 4) * 10 + d)
       : denticao === 'adulto' || !p.nascidos ? ate(8).map((d) => q * 10 + d)
-        : ate(8).map((d) => (p.nascidos.includes(q * 10 + d) ? q * 10 + d : d < 6 ? (q + 4) * 10 + d : 0)).filter(Boolean);
+        : ate(8).map((d) => (p.nascidos.includes(q * 10 + d) ? q * 10 + d : d < 6 ? (q + 4) * 10 + d : d <= ultimo ? q * 10 + d : 0)).filter(Boolean);
     return { q, dentes: q === 1 || q === 4 ? n.reverse() : n };
   });
 }
 
-const emTexto = (ms) => lista(ms.map((m) => (m.tipo === 'ausente' ? 'ausente' : `${tipos[m.tipo].nome} ${m.feito ? `feit${tipos[m.tipo].fim}` : 'a fazer'}`)));
+const emTexto = (ms) => lista(ms.map((m) => (m.porNascer ? 'ainda não nasceu' : m.tipo === 'ausente' ? 'ausente' : `${tipos[m.tipo].nome} ${m.feito ? `feit${tipos[m.tipo].fim}` : 'a fazer'}`)));
 
 // O odontograma. Com `escolher`, cada dente é um botão; sem, é só um desenho.
 export function odontograma(p, { denticao = 'adulto', escolhido, quadrante, escolher, verQuadrante, so }) {
@@ -71,7 +72,7 @@ export function painel({ titulo, sub, corpo, acao, aoUsar, verde, extra }) {
   // A tela por baixo pode ter sido redesenhada: devolve o foco a quem abriu, ou ao título.
   d.addEventListener('close', () => {
     d.remove();
-    atualizaPasseio();
+    dispatchEvent(new Event('painel'));
     if (!document.activeElement || document.activeElement === document.body) (document.getElementById(origem) ?? document.querySelector('h1'))?.focus({ preventScroll: true });
     if (typeof depois === 'function') depois();
   });
@@ -79,7 +80,7 @@ export function painel({ titulo, sub, corpo, acao, aoUsar, verde, extra }) {
   for (const x of document.querySelectorAll('dialog:not([open])')) x.remove();
   document.body.append(d);
   d.showModal();
-  atualizaPasseio();
+  dispatchEvent(new Event('painel')); // o passeio muda-se para dentro dele
   d.botao = botao;
   return d;
 }
@@ -93,7 +94,6 @@ export const listaDe = (id, opcoes, atual) => {
   return s;
 };
 export const escolhido = (d, name) => d.querySelector(`[name=${name}]:checked`)?.value;
-export const pessoas = () => pacientes().map((p) => [p.id, p.nome]);
 export const comNumero = (t) => e('span', { class: 'com-numero' }, desenho(t), e('span', {}, t.dente));
 const opcao = (tipo, name, valor, rotulo, marcado) => e('label', { class: 'opcao' }, e('input', { type: tipo, name, value: valor, checked: Boolean(marcado) }), rotulo);
 
@@ -105,7 +105,10 @@ export function recusa(p, n, tipo) {
   return '';
 }
 
-export function painelTratamento(p, m, { sub, usar, tirar }) {
+// `situacoes` são as respostas possíveis: 'antes' é o que já estava assim quando a pessoa chegou.
+const comuns = [['sim', 'Feito'], ['nao', 'A fazer']];
+export function painelTratamento(p, m, { sub, usar, tirar, acao = 'Usar assim', rotuloTirar = 'Tirar esta mudança', situacoes = comuns }) {
+  const atual = m.feito === 'antes' && situacoes.length > 2 ? 'antes' : m.feito ? 'sim' : 'nao';
   const rotuloFace = { oclusal: m.dente % 10 < 4 ? 'Incisal' : 'Oclusal' };
   const numero = e('input', { id: 'p-dente', inputmode: 'numeric', maxlength: 2, autocomplete: 'off', value: String(m.dente ?? ''), 'aria-describedby': 'p-erro' });
   const tipo = e('select', { id: 'p-tipo' }, comDente.map((k) => e('option', { value: k }, maiuscula(tipos[k].nome))));
@@ -118,15 +121,15 @@ export function painelTratamento(p, m, { sub, usar, tirar }) {
   const campoMaterial = campo('Material', material);
   const d = painel({ titulo: m.dente ? `${m.dente}, ${tipos[m.tipo].nome}` : 'Tratamento', sub, corpo: [
     e('div', { class: 'dois' }, campo('Dente', numero), campo('Tratamento', tipo)), erro, escolhaDeFaces,
-    e('fieldset', {}, e('legend', {}, 'Situação'), e('div', { class: 'opcoes' }, opcao('radio', 'feito', 'sim', 'Feito', m.feito), opcao('radio', 'feito', 'nao', 'A fazer', !m.feito))),
+    e('fieldset', {}, e('legend', {}, 'Situação'), e('div', { class: 'opcoes' }, situacoes.map(([valor, r]) => opcao('radio', 'feito', valor, r, valor === atual)))),
     campoMaterial,
-    tirar && e('button', { type: 'button', class: 'botao texto', on: { click: () => { d.close(); tirar(); } } }, 'Tirar esta mudança'),
-  ], acao: 'Usar assim', aoUsar: () => {
+    tirar && e('button', { type: 'button', class: 'botao texto', on: { click: () => { d.close(); tirar(); } } }, rotuloTirar),
+  ], acao, aoUsar: () => {
     const n = Number(numero.value.trim());
     erro.textContent = recusa(p, n, tipo.value);
     numero.setAttribute('aria-invalid', String(Boolean(erro.textContent)));
     if (erro.textContent) { numero.focus(); return false; }
-    const novo = { tipo: tipo.value, dente: n, feito: d.querySelector('[name=feito]:checked').value === 'sim' };
+    const novo = { tipo: tipo.value, dente: n, feito: { sim: true, nao: false, antes: 'antes' }[escolhido(d, 'feito')] };
     if (novo.tipo === 'restauracao') novo.faces = marcadas();
     if (comMaterial.includes(novo.tipo)) novo.material = material.value.trim();
     usar(novo);
@@ -134,7 +137,7 @@ export function painelTratamento(p, m, { sub, usar, tirar }) {
   } });
   const marcadas = () => [...d.querySelectorAll('[name=face]:checked')].map((x) => x.value);
   const atualiza = () => {
-    const n = Number(numero.value), feito = d.querySelector('[name=feito]:checked').value === 'sim';
+    const n = Number(numero.value), feito = escolhido(d, 'feito') !== 'nao';
     escolhaDeFaces.hidden = tipo.value !== 'restauracao';
     campoMaterial.hidden = !comMaterial.includes(tipo.value);
     quadrado.replaceChildren(faces(existe(n) ? n : 36, marcadas().length ? [{ tipo: 'restauracao', feito, faces: marcadas() }] : []));

@@ -11,7 +11,7 @@ Atualizado em 28/12/2026.
 | | |
 | --- | --- |
 | Fase | Demonstração completa e no ar; produto começado, ainda só no computador de quem programa |
-| A seguir | O odontograma e os atendimentos dentro da [ficha](#fichas), guardados de verdade; em paralelo, [validar com dentistas](#validação) |
+| A seguir | A agenda e os retornos guardados de verdade, ligados ao que já está na [ficha](#fichas); em paralelo, [validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
 | O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
@@ -19,8 +19,8 @@ Atualizado em 28/12/2026.
 
 1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
 2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
-3. **Fichas:** odontograma, atendimentos e questionário de saúde; imagens depois.
-4. **O que a demonstração já mostra**, agora guardado de verdade.
+3. **O que a demonstração já mostra**, agora guardado de verdade: agenda e retornos primeiro, depois planos, caixa e documentos.
+4. **Fichas:** questionário de saúde e assinaturas; imagens depois.
 5. **O resto da base do produto.**
 6. **Ajustes, tabela de preços e quem usa.**
 7. **Pôr no ar** e fazer um piloto.
@@ -54,8 +54,15 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 - [x] Criança: responsável, parentesco e como ela é no consultório ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
 - [x] Primeiro dia e lista de pacientes ainda vazios ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
 - [ ] Já marcar horário ao criar a ficha, quando houver agenda
-- [ ] Odontograma: um de como o paciente chegou e outro do que foi feito, como o CFO recomenda
-- [ ] Atendimentos, com data, dente e intercorrências
+- [x] Odontograma de adulto, misto e de leite, marcado dente a dente ou vários de uma vez ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [x] Como a boca estava no primeiro dia anotado, que não muda com o que se faz depois, como o CFO recomenda ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [x] Atendimentos em texto livre, com o mesmo leitor da demonstração: data, dentes, autor e CRO ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [x] Corrigir um atendimento sem apagar o original ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [x] Retorno combinado no atendimento, por enquanto só na ficha ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [ ] Desfazer logo depois de salvar, como na demonstração; por enquanto, corrige-se a marca ou o atendimento
+- [ ] Dentes de leite que continuam na boca depois dos 13 anos
+- [ ] Marcar no odontograma o que o app ainda não conhece: prótese, aparelho, fratura, mobilidade e raiz
+- [ ] Dia em que um tratamento foi feito, quando se marca direto no odontograma; hoje é sempre o próprio dia
 - [ ] Questionário de saúde do CFO, inteiro ou só com o que muda o atendimento, e a data em que foi conferido com o paciente
 - [ ] Assinatura do paciente ou do responsável no questionário de saúde, no plano e no atendimento
 - [ ] Responsável de adulto que não responde por si, e os outros dados do responsável

@@ -20,15 +20,15 @@ O que é obrigatório é ter prontuário, atualizado e guardado. A [Resolução 
 | Queixa, história da doença, história médica, odontológica, familiar e pessoal | **Falta** |
 | Questionário de saúde completo, com declaração assinada | **Falta.** Hoje: alergias, remédios, seis condições e observações |
 | Exame físico, com pressão e frequência cardíaca | **Falta** |
-| Dois odontogramas: como o paciente chegou e o que foi feito | **Falta** |
+| Dois odontogramas: como o paciente chegou e o que foi feito | Ficha, em "Como chegou" e "Agora". O primeiro é o que se anotou no primeiro dia |
 | Plano de tratamento com opções, assinado | **Falta** no produto |
-| Evolução: data, dente, o que foi feito, intercorrências, assinaturas | **Falta** no produto |
+| Evolução: data, dente, o que foi feito, intercorrências, assinaturas | Atendimentos, com o nome e o CRO de quem escreveu. **Faltam** as assinaturas |
 
 O manual aceita um questionário menor, mas avisa que se perde segurança. As perguntas que mais mudam um atendimento e ainda não temos: anticoagulante, prótese ou infecção no coração, reação a anestesia, remédio para osteoporose, rins e fígado.
 
 ## Regras para um prontuário digital
 
-- **Corrigir sem apagar.** O erro corrige-se com data, explicação e assinatura, e o original continua legível ([FAQ][faq], 8). O app guarda como a ficha estava antes de cada mudança, quem mudou e quando.
+- **Corrigir sem apagar.** O erro corrige-se com data, explicação e assinatura, e o original continua legível ([FAQ][faq], 8). O app guarda como a ficha estava antes de cada mudança, quem mudou e quando. Um atendimento não se muda: a correção fica por baixo, com data e autor.
 - **Guardar.** A [Lei 13.787/2018][lei] permite eliminar depois de 20 anos do último registro (art. 6º). O CFO fala em 10 anos, contados dos 18 para menores, e aconselha guardar sempre ([FAQ][faq], 17). O app não apaga fichas.
 - **Largar o papel** exige um sistema com o nível de segurança NGS2 e assinatura digital ICP-Brasil ([Resolução CFO 91/2009][91], arts. 3º a 5º). **O app não tem isso.** Até ter, não pode prometer que substitui o papel assinado.
 - **Dar uma cópia** ao paciente que pedir (278/2025, art. 8º, § 3º).

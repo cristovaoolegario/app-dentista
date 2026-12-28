@@ -1,5 +1,5 @@
-// Datas como texto AAAA-MM-DD. A demonstração vive sempre no mesmo dia.
-export const hoje = '2027-03-09';
+// Datas como texto AAAA-MM-DD. A demonstração vive sempre no mesmo dia; no produto, a página diz qual é.
+export const hoje = document.body?.dataset.hoje ?? '2027-03-09';
 export const agora = 13 * 60 + 40; // as horas são minutos desde a meia-noite
 
 const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

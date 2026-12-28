@@ -1,9 +1,9 @@
 // A semana no computador, o dia no celular, e os painéis para marcar, mudar e desmarcar.
-import { almoco, desmarca, dia, horario, livres, marca, muda, paciente, porMarcar, proximaConsulta, retorno, retornoDe, chamou, situa } from './dados.js';
+import { almoco, desmarca, dia, horario, livres, marca, muda, paciente, porMarcar, proximaConsulta, retorno, retornoDe, chamou, situa, pessoas } from './dados.js';
 import { agora, comAno, curta, diaDoMes, hoje, hora, intervalo, maiusculaDoMes, nomeDoDia, porExtenso, semana, somaDias } from './datas.js';
 import { e, icone } from './dom.js';
 import { abreMensagem, textoDesmarcado, textoMarcado, textoMudou } from './mensagem.js';
-import { caixinha, campo, desenho, escolha, escolhido, listaDe, painel, pessoas } from './pecas.js';
+import { caixinha, campo, desenho, escolha, escolhido, listaDe, painel } from './pecas.js';
 import { comecado, maiuscula, tabela, titulo } from './tratamentos.js';
 
 const topo = 8 * 60; // a grade começa às 8:00

@@ -423,6 +423,7 @@ body { padding-top: var(--passeio, 0px); }
   .casa[aria-pressed=true] { background: var(--rosa); box-shadow: none; }
   .detalhe { padding: 12px 4px 4px; }
   .detalhe .figura { display: none; }
+  .denticao button { min-height: 44px; }
   .painel { width: 100%; }
   .painel header { padding: 20px 16px 16px; background: var(--berinjela); color: #fff; }
   .painel header p { color: #ecd5e4; }

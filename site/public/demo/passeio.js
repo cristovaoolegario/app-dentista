@@ -103,6 +103,8 @@ export function atualizaPasseio() {
   mede();
 }
 
+addEventListener('painel', atualizaPasseio);
+
 // Antes de desenhar a tela: começa, termina ou acompanha a pessoa até ao passo a que ela chegou.
 // Devolve o endereço da tela a mostrar, ou nada se a página vai recarregar.
 export function acompanha(endereco, primeira) {
