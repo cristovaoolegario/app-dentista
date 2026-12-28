@@ -1,6 +1,6 @@
 // Datas como texto AAAA-MM-DD. A demonstração vive sempre no mesmo dia.
 export const hoje = '2027-03-09';
-export const agora = '13:40';
+export const agora = 13 * 60 + 40; // as horas são minutos desde a meia-noite
 
 const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export const mesesSemAcento = meses.map((m) => m.replace('ç', 'c'));
@@ -39,14 +39,41 @@ export function porExtenso(d) {
 export function quando(d) {
   if (d === hoje) return 'hoje';
   if (d === somaDias(hoje, -1)) return 'ontem';
+  if (d === somaDias(hoje, 1)) return 'amanhã';
   return `em ${d.slice(0, 4) === hoje.slice(0, 4) ? curta(d) : completa(d)}`;
 }
 
-const minutos = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+export const hora = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+export const mes = (d) => meses[partes(d)[1] - 1];
+export const comAno = (d) => porExtenso(d).replace(/( de \d{4})?$/, ` de ${d.slice(0, 4)}`);
+export const entre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
-export function daquiA(hora) {
-  const m = minutos(hora) - minutos(agora);
+const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const diaDaSemana = (d) => new Date(d).getUTCDay();
+export const nomeDoDia = (d) => dias[diaDaSemana(d)];
+
+// De segunda a sexta. No fim de semana, já mostra a semana que vem.
+export function semana(d) {
+  const n = diaDaSemana(d), segunda = somaDias(d, n === 6 ? 2 : 1 - n);
+  return [0, 1, 2, 3, 4].map((i) => somaDias(segunda, i));
+}
+
+// "8 a 12 de março" ou "29 de março a 2 de abril"
+export function intervalo(a, b) {
+  return `${mes(a) === mes(b) ? diaDoMes(a) : porExtenso(a)} a ${porExtenso(b)}`;
+}
+
+export function haDias(d) {
+  const n = entre(d, hoje);
+  if (n === 0) return 'hoje';
+  return n > 0 ? `há ${n} dia${n > 1 ? 's' : ''}` : `em ${-n} dia${n < -1 ? 's' : ''}`;
+}
+
+export function daquiA(inicio) {
+  const m = inicio - agora;
   if (m <= 0) return 'agora';
   if (m < 60) return `em ${m} minutos`;
   return `em ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 }
+
+export const maiusculaDoMes = (d) => mes(d).charAt(0).toUpperCase() + mes(d).slice(1);

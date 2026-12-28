@@ -1,0 +1,132 @@
+# Roadmap
+
+O que está feito, o que falta e em que ordem. É a única lista: o que não está aqui não está planejado.
+
+**Como se mantém:** cada PR que termina, começa ou adia alguma coisa muda este arquivo no mesmo PR, e o que foi feito leva o número do PR. O que se decide numa conversa também entra aqui. O repositório é público: nada de dados reais, chaves ou nomes de clientes.
+
+Atualizado em 28/12/2026.
+
+## Agora
+
+| | |
+| --- | --- |
+| Fase | Demonstração, com pacientes inventados e sem servidor |
+| A seguir | [Passeio guiado](#passeio-guiado) e os botões na apresentação |
+| Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
+| O que trava | A privacidade e os termos precisam da revisão de um advogado |
+
+## Ordem proposta
+
+1. **Passeio guiado** e entrada pela apresentação. Fecha a demonstração.
+2. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
+3. **Base do produto:** servidor, banco de dados, entrada por e-mail e primeiro acesso.
+4. **O que a demonstração já mostra**, agora guardado de verdade.
+5. **Fichas:** criar, editar e imagens.
+6. **Ajustes, tabela de preços e quem usa.**
+7. **Pôr no ar** e fazer um piloto.
+
+## O que falta
+
+### Passeio guiado
+
+- [ ] Cinco passos: registrar, contar o que fez, ver a ficha mudar, chamar quem passou da hora e receber uma parcela
+- [ ] Voltar, avançar, sair e explorar sozinho
+- [ ] Botões para a demonstração na apresentação
+- [ ] Páginas de privacidade e termos, depois da revisão do advogado, com os links na apresentação
+
+### Validação
+
+- [ ] Escolher os dentistas e o que perguntar a cada um
+- [ ] Confirmar os preços, os tempos e os prazos de volta da tabela, que hoje são propostas
+- [ ] Confirmar o que a secretária pode ver, que também é uma proposta
+- [ ] Juntar frases de atendimentos como eles escrevem, sem dados de pacientes, para ensinar o leitor
+- [ ] Rever com eles os textos do atestado, da declaração, das orientações, do termo, do encaminhamento e do recibo
+- [ ] Nome definitivo do app
+
+### Fichas
+
+- [ ] Nova ficha, só com nome e WhatsApp obrigatórios, e a opção de já marcar horário
+- [ ] Editar dados, saúde e forma de pagamento
+- [ ] Criança: responsável, parentesco e como ela é no consultório
+- [ ] Radiografias e fotos, com nome, dente e anotação
+- [ ] Primeiro dia e lista de pacientes ainda vazios
+
+### Ajustes
+
+- [ ] Dados do consultório, dias, horário e almoço, que definem o que aparece livre na agenda
+- [ ] Textos das mensagens: passou da hora, confirmar horário, orçamento sem resposta e pagamento atrasado
+- [ ] Tabela de preços: preço, tempo na agenda e prazo de volta de cada tratamento, e tratamento novo
+- [ ] Mudar um preço não altera os planos já enviados
+- [ ] Baixar tudo em planilha e PDF
+
+### Quem usa
+
+- [ ] Convidar dentista ou secretária, cada um com o próprio e-mail
+- [ ] Tela da secretária: dia, confirmar amanhã e chamar de volta, sem saúde, odontograma nem atendimentos
+- [ ] Escolher se ela vê o caixa
+
+### Agenda e mensagens
+
+- [ ] Mostrar na semana, em tracejado, o horário que está sendo escolhido (está no desenho; na demonstração o painel cobre parte da semana)
+- [ ] Confirmar os horários do dia seguinte
+- [ ] Mensagem de pagamento atrasado
+- [ ] Abrir o WhatsApp de verdade; na demonstração os números são inventados e ele não abre
+
+### Base do produto
+
+- [ ] Servidor e Postgres, com os dados de cada consultório separados
+- [ ] Entrar por link no e-mail ou com o Google, sem senha
+- [ ] Primeiro acesso, com o aceite dos termos
+- [ ] Aviso de que não salvou, sem perder o texto
+- [ ] Sem internet: ler o que está na tela, sem poder salvar
+- [ ] Registro de quem viu e mudou cada ficha
+- [ ] Backup, e teste de recuperar o backup
+
+### Pôr no ar
+
+- [ ] Servidor, domínio e e-mail
+- [ ] Revisão jurídica: LGPD, guarda do prontuário e regras do CFO para documentos
+- [ ] Experimentar em celulares de verdade e com leitor de tela
+- [ ] Piloto com um consultório
+
+## Fora da primeira versão
+
+- IA. O leitor do atendimento usa regras fixas.
+- Criar abas próprias.
+
+## O que está feito
+
+### Projeto
+
+- [x] Repositório público, site em Go sem dependências na página, e `main` protegida ([PR 1](https://github.com/cristovaoolegario/app-dentista/pull/1))
+- [x] Testes, lint, navegador, busca de segredos, análise do código e dependências em cada PR ([PR 1](https://github.com/cristovaoolegario/app-dentista/pull/1))
+- [x] Publicação no GitHub Pages a cada merge ([PR 1](https://github.com/cristovaoolegario/app-dentista/pull/1))
+
+### Apresentação
+
+- [x] Página de apresentação, no celular e no computador ([PR 2](https://github.com/cristovaoolegario/app-dentista/pull/2))
+- [x] Dentes, odontograma e marcas desenhados em SVG ([PR 2](https://github.com/cristovaoolegario/app-dentista/pull/2))
+
+### Demonstração
+
+Tudo nesta parte vive no navegador e some ao fechar a aba.
+
+Atendimento e ficha ([PR 3](https://github.com/cristovaoolegario/app-dentista/pull/3)):
+
+- [x] Hoje: próximo paciente, o dia e o que falta registrar
+- [x] Pacientes, com busca
+- [x] Ficha com odontograma de adulto, misto e de leite, plano e atendimentos
+- [x] Registrar o atendimento em texto livre: o leitor propõe as mudanças, pergunta quando falta o dente e deixa corrigir
+- [x] Desfazer
+
+O resto do consultório ([PR 4](https://github.com/cristovaoolegario/app-dentista/pull/4)):
+
+- [x] Agenda da semana no computador e do dia no celular
+- [x] Marcar, mudar e desmarcar, só com horários em que o atendimento cabe
+- [x] Situação do horário: marcado, confirmou, chegou ou não veio; quem não veio vai para Retornos
+- [x] Retornos: quem passou da hora, os próximos 30 dias, mais tarde e quem já tem horário
+- [x] Mensagens prontas para confirmar, avisar, chamar de volta, perguntar do orçamento e mandar o plano
+- [x] Planos: novo, enviado, resposta do paciente, desconto e parcelas, e andamento
+- [x] Folha do plano para imprimir
+- [x] Caixa do mês: a receber, atrasados, pagamento em parte e pagamento avulso
+- [x] Documentos: atestado, declaração, orientações, termo, encaminhamento e recibo, que só imprimem com o CRO

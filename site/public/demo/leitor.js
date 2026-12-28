@@ -28,6 +28,8 @@ const regras = [
   ['trata', /\b(?:extrai(?:mos)?|arranquei|(?:tirei|removi)(?= (?:os? )?(?:dentes? |sisos? )*(?:[1-8][1-8]\b|dente|siso)))\b/g, 'extracao', true],
   ['trata', /\bextrair\b/g, 'extracao', false],
   ['trata', /\b(?:extrac(?:ao|oes)|exodontias?)\b/g, 'extracao'],
+  ['trata', /\bimplant(?:ei|amos)\b/g, 'implante', true],
+  ['trata', /\bimplantes?\b/g, 'implante'],
   ['trata', /\bsel(?:ei|amos)\b/g, 'selante', true],
   ['trata', /\bselantes?\b/g, 'selante'],
   ['trata', /\b(?:limpezas?|profilaxia)\b/g, 'limpeza'],

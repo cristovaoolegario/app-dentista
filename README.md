@@ -2,7 +2,7 @@
 
 App para o dentista que atende sozinho ou em consultório pequeno: odontograma, plano de tratamento, retornos e caixa. Ele escreve o que fez no atendimento e a ficha se atualiza.
 
-O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e o começo da [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. Depois vem o produto.
+O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e a [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. Depois vem o produto.
 
 ## Ver no computador
 
@@ -33,7 +33,9 @@ Fica em `site/public/demo`, sem servidor: o que a pessoa muda vive no `sessionSt
 
 `leitor.js` lê o texto do atendimento com regras fixas, sem IA. O que ele não entende fica só no texto, e sem o número do dente ele pergunta. As frases que tem de acertar estão em `e2e/leitor_test.go`: para ensinar uma nova, comece por lá.
 
-Já dá para ver o dia, os pacientes e a ficha, e registrar um atendimento. Faltam agenda, planos, retornos, caixa e documentos, e depois o passeio guiado e o botão na apresentação.
+`dados.js` guarda tudo e faz as contas de agenda, retornos, planos e caixa. `exemplos.js` tem os pacientes inventados. O WhatsApp não abre, porque os números não existem, e o CRO falta de propósito nos exemplos.
+
+O que já funciona e o que falta está no [roadmap](docs/roadmap.md).
 
 ## Pipeline
 
