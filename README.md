@@ -2,7 +2,7 @@
 
 App para o dentista que atende sozinho ou em consultório pequeno: odontograma, plano de tratamento, retornos e caixa. Ele escreve o que fez no atendimento e a ficha se atualiza.
 
-O nome é provisório e o app ainda não foi programado. A ordem é apresentação, demonstração com dados inventados e, depois, o produto.
+O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/). A seguir vêm uma demonstração com dados inventados e, depois, o produto.
 
 ## Ver no computador
 
@@ -36,3 +36,5 @@ As versões das ferramentas ficam em `scripts/install-tools.sh`, com o hash conf
 ## Dados
 
 Este repositório é público: só entram pacientes inventados. Nada de dados, fotos ou exames de pessoas reais, nem nos testes.
+
+A fonte Hanken Grotesk usa a licença em `site/public/static/hanken-grotesk-OFL.txt`.
