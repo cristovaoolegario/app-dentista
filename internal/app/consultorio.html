@@ -1,0 +1,47 @@
+{{template "cabeca-html" (or (and .First "Seu consultório") "Ajustes")}}
+<body data-acoes="true"{{if .First}} class="primeiro"{{end}}>
+{{if .First}}<div class="topo">{{template "marca"}}</div>
+{{else}}<div class="lateral">
+<p class="consultorio"><strong>{{.Person}}</strong><br>{{.Clinic}}</p>
+{{template "menu" "ajustes"}}
+</div>
+{{end}}<div id="tela">
+<header class="cabeca">
+{{if not .First}}<a class="voltar so-celular" href="/hoje" aria-label="Voltar para Hoje"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>{{end}}
+<div class="nome"><h1>{{if .First}}Seu consultório{{else}}Ajustes{{end}}</h1>
+<p>{{if .First}}Tudo pode ser mudado depois{{else}}Você entra com {{.Email}}{{end}}</p></div>
+</header>
+<main class="estreita">
+{{if .Saved}}<p class="salvo" role="status"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>Mudanças salvas</span></p>{{end}}
+{{if .Errors}}<p class="alerta" role="alert">Nada foi salvo ainda. Confira o que está marcado abaixo.</p>{{end}}
+<form method="post" action="/consultorio" class="cartao formulario" novalidate>
+<div class="campo-inteiro"><label class="campo" for="person">Seu nome</label>
+<input id="person" name="person" value="{{.Person}}" autocomplete="name" maxlength="120" required{{with .Errors.person}} aria-invalid="true" aria-describedby="person-erro"{{end}}>
+{{with .Errors.person}}<p class="erro" id="person-erro">{{.}}</p>{{end}}</div>
+<div class="campo-inteiro"><label class="campo" for="clinic">Nome do consultório</label>
+<input id="clinic" name="clinic" value="{{.Clinic}}" autocomplete="organization" maxlength="120" required aria-describedby="clinic-dica{{if .Errors.clinic}} clinic-erro{{end}}"{{if .Errors.clinic}} aria-invalid="true"{{end}}>
+{{with .Errors.clinic}}<p class="erro" id="clinic-erro">{{.}}</p>{{end}}
+<p class="dica" id="clinic-dica">Sai nos documentos.</p></div>
+<div class="lado-a-lado">
+<div><label class="campo" for="cro">CRO e estado</label>
+<input id="cro" name="cro" value="{{.CRO}}" maxlength="40" autocomplete="off" aria-describedby="cro-dica{{if .Errors.cro}} cro-erro{{end}}"{{if .Errors.cro}} aria-invalid="true"{{end}}>
+{{with .Errors.cro}}<p class="erro" id="cro-erro">{{.}}</p>{{end}}
+<p class="dica" id="cro-dica">Dá para preencher depois.</p></div>
+<div><label class="campo" for="phone">WhatsApp</label>
+<input id="phone" name="phone" type="tel" value="{{.Phone}}" maxlength="40" autocomplete="tel-national" required{{if .Errors.phone}} aria-invalid="true" aria-describedby="phone-erro"{{end}}>
+{{with .Errors.phone}}<p class="erro" id="phone-erro">{{.}}</p>{{end}}</div>
+</div>
+<fieldset{{if .Errors.weekday}} aria-describedby="weekday-erro"{{end}}>
+<legend>Dias de atendimento</legend>
+<div class="opcoes">
+{{range .Weekdays}}<label class="opcao"><input type="checkbox" name="weekday" value="{{.Number}}"{{if .Checked}} checked{{end}}>{{.Name}}</label>
+{{end}}</div>
+{{with .Errors.weekday}}<p class="erro" id="weekday-erro">{{.}}</p>{{end}}
+</fieldset>
+<div class="salvar"><button class="botao principal">{{if .First}}Abrir o consultório{{else}}Salvar{{end}}</button></div>
+</form>
+{{if not .First}}<form method="post" action="/auth/logout"><button class="botao">Sair deste aparelho</button></form>{{end}}
+</main>
+</div>
+</body>
+</html>

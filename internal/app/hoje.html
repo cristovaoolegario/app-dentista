@@ -1,0 +1,21 @@
+{{template "cabeca-html" "Hoje"}}
+<body>
+<div class="lateral">
+<p class="consultorio"><strong>{{.Person}}</strong><br>{{.Clinic}}</p>
+{{template "menu" "hoje"}}
+</div>
+<div id="tela">
+<header class="cabeca"><div class="nome"><h1>{{.Greeting}}</h1>
+<p>{{.Date}}<span class="so-pc">. Nenhum paciente ainda.</span></p></div></header>
+<main class="media">
+{{if .NoCRO}}<section class="cartao">
+<h2>Para começar</h2>
+<div class="linha"><svg class="icone berinjela" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+<div class="oque"><strong>Escrever o seu CRO</strong><span>Sem ele, atestado e recibo não são impressos</span></div>
+<a class="botao" href="/ajustes#cro">Escrever</a></div>
+</section>{{end}}
+<p class="fraco">As fichas dos pacientes são a próxima parte do app e ainda não estão prontas.</p>
+</main>
+</div>
+</body>
+</html>
