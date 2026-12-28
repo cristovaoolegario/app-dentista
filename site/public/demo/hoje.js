@@ -44,7 +44,7 @@ export function telaHoje(mostrar) {
           passou.length > 0 && e('section', {}, e('h2', {}, 'Para chamar de volta'), passou.map((r) => linha(null, e('a', { href: `#paciente/${r.quem}` }, paciente(r.quem).nome), `${r.motivo}, ${r.porque ? r.porque.toLowerCase() : 'passou'} ${haDias(r.data)}`, botaoChamar(r, mostrar))), e('p', { class: 'ver' }, e('a', { href: '#retornos' }, 'Ver os retornos'))),
           atraso.length > 0 && e('section', { class: 'so-pc' }, e('h2', {}, 'Pagamento atrasado'), atraso.map((x) => linha(null, `${paciente(x.quem).nome}, ${reais(x.valor)}`, `${nomeDaParcela(x)}, venceu ${haDias(x.vence)}`, e('a', { class: 'botao', href: '#caixa', 'aria-label': `Ver ${paciente(x.quem).nome} no caixa` }, 'Ver no caixa')))))),
       e('p', { class: 'demo' }, 'Demonstração com pacientes inventados. O que você mudar fica neste navegador e some quando fechar a aba.',
-        e('span', {}, e('button', { type: 'button', class: 'botao texto', on: { click: () => { recomeca(); mostrar(); } } }, 'Começar de novo'), e('a', { href: '../' }, 'Voltar à apresentação'))),
+        e('span', {}, e('button', { type: 'button', class: 'botao texto', on: { click: () => { recomeca(); mostrar(); } } }, 'Começar de novo'), e('a', { href: '#passeio' }, 'Fazer o passeio guiado'), e('a', { href: '../' }, 'Voltar à apresentação'))),
     ],
   };
 }

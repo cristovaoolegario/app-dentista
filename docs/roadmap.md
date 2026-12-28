@@ -10,15 +10,15 @@ Atualizado em 28/12/2026.
 
 | | |
 | --- | --- |
-| Fase | Demonstração, com pacientes inventados e sem servidor |
-| A seguir | [Passeio guiado](#passeio-guiado) e os botões na apresentação |
+| Fase | Demonstração completa, com pacientes inventados e sem servidor |
+| A seguir | [Validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
-| O que trava | A privacidade e os termos precisam da revisão de um advogado |
+| O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
 ## Ordem proposta
 
-1. **Passeio guiado** e entrada pela apresentação. Fecha a demonstração.
-2. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
+1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
+2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
 3. **Base do produto:** servidor, banco de dados, entrada por e-mail e primeiro acesso.
 4. **O que a demonstração já mostra**, agora guardado de verdade.
 5. **Fichas:** criar, editar e imagens.
@@ -27,12 +27,10 @@ Atualizado em 28/12/2026.
 
 ## O que falta
 
-### Passeio guiado
+### Apresentação
 
-- [ ] Cinco passos: registrar, contar o que fez, ver a ficha mudar, chamar quem passou da hora e receber uma parcela
-- [ ] Voltar, avançar, sair e explorar sozinho
-- [ ] Botões para a demonstração na apresentação
-- [ ] Páginas de privacidade e termos, depois da revisão do advogado, com os links na apresentação
+- [ ] Revisão da privacidade e dos termos por um advogado
+- [ ] Páginas de privacidade e termos, com os links na apresentação
 
 ### Validação
 
@@ -106,6 +104,7 @@ Atualizado em 28/12/2026.
 
 - [x] Página de apresentação, no celular e no computador ([PR 2](https://github.com/cristovaoolegario/app-dentista/pull/2))
 - [x] Dentes, odontograma e marcas desenhados em SVG ([PR 2](https://github.com/cristovaoolegario/app-dentista/pull/2))
+- [x] Botões para fazer o passeio guiado ou explorar sozinho ([PR 5](https://github.com/cristovaoolegario/app-dentista/pull/5))
 
 ### Demonstração
 
@@ -130,3 +129,9 @@ O resto do consultório ([PR 4](https://github.com/cristovaoolegario/app-dentist
 - [x] Folha do plano para imprimir
 - [x] Caixa do mês: a receber, atrasados, pagamento em parte e pagamento avulso
 - [x] Documentos: atestado, declaração, orientações, termo, encaminhamento e recibo, que só imprimem com o CRO
+
+Passeio guiado ([PR 5](https://github.com/cristovaoolegario/app-dentista/pull/5)):
+
+- [x] Cinco passos: registrar, contar o que fez, ver a ficha mudar, chamar quem passou da hora e receber uma parcela
+- [x] Avança quando a pessoa faz o que o passo pede, e espera se ela for ver outra tela
+- [x] Voltar, sair e recomeçar

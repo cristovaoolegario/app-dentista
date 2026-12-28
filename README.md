@@ -35,6 +35,8 @@ Fica em `site/public/demo`, sem servidor: o que a pessoa muda vive no `sessionSt
 
 `dados.js` guarda tudo e faz as contas de agenda, retornos, planos e caixa. `exemplos.js` tem os pacientes inventados. O WhatsApp não abre, porque os números não existem, e o CRO falta de propósito nos exemplos.
 
+`passeio.js` é o passeio guiado de cinco passos. `demo/#passeio` começa do zero e `demo/#explorar` entra sem ele.
+
 O que já funciona e o que falta está no [roadmap](docs/roadmap.md).
 
 ## Pipeline

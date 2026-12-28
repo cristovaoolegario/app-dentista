@@ -40,6 +40,10 @@ function comDesfazer(texto, muda) {
   return resposta;
 }
 
+// Para o passeio poder voltar ao que havia antes da última mudança.
+export const antesDoAviso = () => estado.aviso?.anterior;
+export const repoe = (texto) => { estado = JSON.parse(texto); guarda(); };
+
 export function desfaz() {
   if (estado.aviso) estado = JSON.parse(estado.aviso.anterior);
   guarda();

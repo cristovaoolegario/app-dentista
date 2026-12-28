@@ -1,5 +1,6 @@
 // Pedaços de tela usados em mais de um lugar.
 import { dente, deLeite, direitaDoPaciente, existe, faces, inferior, nome } from '../static/dente.js';
+import { atualizaPasseio } from './passeio.js';
 import { marcas, pacientes, presente } from './dados.js';
 import { e, icone } from './dom.js';
 import { comDente, comMaterial, lista, maiuscula, nomesDasFaces, tipos } from './tratamentos.js';
@@ -70,6 +71,7 @@ export function painel({ titulo, sub, corpo, acao, aoUsar, verde, extra }) {
   // A tela por baixo pode ter sido redesenhada: devolve o foco a quem abriu, ou ao título.
   d.addEventListener('close', () => {
     d.remove();
+    atualizaPasseio();
     if (!document.activeElement || document.activeElement === document.body) (document.getElementById(origem) ?? document.querySelector('h1'))?.focus({ preventScroll: true });
     if (typeof depois === 'function') depois();
   });
@@ -77,6 +79,7 @@ export function painel({ titulo, sub, corpo, acao, aoUsar, verde, extra }) {
   for (const x of document.querySelectorAll('dialog:not([open])')) x.remove();
   document.body.append(d);
   d.showModal();
+  atualizaPasseio();
   d.botao = botao;
   return d;
 }
