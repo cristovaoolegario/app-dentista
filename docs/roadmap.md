@@ -36,7 +36,6 @@ Atualizado em 28/12/2026.
 
 - [x] [Roteiro](validacao.md) do que pedir e perguntar ([PR 6](https://github.com/cristovaoolegario/app-dentista/pull/6))
 - [ ] Experimentar a demonstração em um iPhone e um Android antes de mandar o link
-- [ ] Correr os testes de navegador também no WebKit, o motor do Safari; hoje só correm no Chromium
 - [ ] Escolher os dentistas e fazer as conversas
 - [ ] Confirmar os preços, os tempos e os prazos de volta da tabela, que hoje são propostas
 - [ ] Confirmar o que a secretária pode ver, que também é uma proposta
