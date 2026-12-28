@@ -60,7 +60,7 @@ var conditionNames = []condition{{Key: "asma", Name: "Asma"}, {Key: "pressao", N
 var kinships = map[string]string{"mae": "mãe", "pai": "pai", "avos": "avó ou avô", "outro": "responsável"}
 
 // frame é o que o menu mostra em todas as páginas.
-type frame struct{ Person, Clinic string }
+type frame struct{ Person, Clinic, cro string }
 
 // patientForm é o formulário da ficha, nova ou não. Values traz o que a pessoa
 // escreveu, para nada se perder quando há um erro.
@@ -151,7 +151,7 @@ func inClinic(h func(*http.Request, *store.Queries, frame) (reply, error)) func(
 		if clinic.Name == "" {
 			return redirect(r, "/primeiro-acesso"), nil
 		}
-		return h(r, q, frame{Person: me.Name, Clinic: clinic.Name})
+		return h(r, q, frame{Person: me.Name, Clinic: clinic.Name, cro: me.Cro})
 	}
 }
 
@@ -217,6 +217,10 @@ type patientView struct {
 	Alert                string
 	AlertRest            []string
 	Data, Health         []item
+	Today                string // para as páginas com código
+	Chart                chart
+	Visits               []visitView
+	Recalls              []recallView
 }
 
 func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
@@ -237,6 +241,34 @@ func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
 		v.Saved = "Ficha criada"
 	case query.Has("salvo"):
 		v.Saved = "Mudanças salvas"
+	case query.Has("marcado"):
+		v.Saved = "Odontograma atualizado"
+	case query.Has("registrado"):
+		v.Saved = "Atendimento salvo"
+	case query.Has("corrigido"):
+		v.Saved = "Correção salva"
+	case query.Has("voltou"):
+		v.Saved = "Retorno tirado da ficha"
+	case query.Has("mudou"):
+		v.Saved = "Outra pessoa mudou esta ficha. Aqui está como ficou"
+	}
+	now := time.Now()
+	v.Today = iso(dateOf(now))
+	if v.Chart, err = readChart(r.Context(), q, p, now); err != nil {
+		return nil, err
+	}
+	if n, err := strconv.ParseInt(r.URL.Query().Get("dente"), 10, 16); err == nil && isTooth(int16(n)) {
+		v.Chart.Tooth = int(n)
+	}
+	if v.Visits, err = readVisits(r.Context(), q, p.ID); err != nil {
+		return nil, err
+	}
+	recalls, err := q.Recalls(r.Context(), p.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range recalls {
+		v.Recalls = append(v.Recalls, recallView{c.ID.String(), c.Reason + " em " + inWords(c.Due.Time), "Combinado no atendimento de " + formatDate(c.AgreedOn)})
 	}
 	payment, whose := "Particular", "WhatsApp"
 	if p.Insured {

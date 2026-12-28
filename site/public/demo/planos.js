@@ -1,14 +1,15 @@
 // Planos de tratamento: a lista, a resposta do paciente, um plano, um plano novo e a folha.
 import { existe, nome } from '../static/dente.js';
+import { presente } from './boca.js';
 import { painelMarcar } from './agenda.js';
-import { aprovados, consultaDe, doPlano, guardaRascunho, largaRascunho, marcaFeito, naFase, nomeDaParcela, paciente, pacientes, porMarcar, presente, chamou, rascunho, responde, salvaPlano, situacao, temCRO, consultorio, total } from './dados.js';
+import { aprovados, consultaDe, doPlano, guardaRascunho, largaRascunho, marcaFeito, naFase, nomeDaParcela, paciente, pacientes, porMarcar, chamou, rascunho, responde, salvaPlano, situacao, temCRO, consultorio, total, pessoas } from './dados.js';
 import { comAno, completa, curta, diaDoMes, haDias, hoje, mes, nomeDoDia, quando, semana, somaMeses } from './datas.js';
 import { centavos, emParcelas, leReais, reais, soma } from './dinheiro.js';
 import { painelConsultorio } from './documentos.js';
 import { painelReceber } from './caixa.js';
 import { e, icone } from './dom.js';
 import { abreMensagem, textoPergunta, textoPlano } from './mensagem.js';
-import { campo, comNumero, desenho, escolha, escolhido, legenda, linha, listaDe, odontograma, painel, pessoas } from './pecas.js';
+import { campo, comNumero, desenho, escolha, escolhido, legenda, linha, listaDe, odontograma, painel } from './pecas.js';
 import { comDente, feitoEm, lista, maiuscula, tabela, tipos, titulo } from './tratamentos.js';
 
 const primeira = (id) => id && location.assign(`#${id}`);

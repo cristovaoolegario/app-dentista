@@ -226,6 +226,8 @@ var brasilia = func() *time.Location {
 	return l
 }()
 
+var monthNames = []string{"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"}
+
 func greet(now time.Time, name string) (greeting, date string) {
 	now = now.In(brasilia)
 	greeting = "Boa noite"
@@ -237,6 +239,14 @@ func greet(now time.Time, name string) (greeting, date string) {
 	}
 	first, _, _ := strings.Cut(name, " ")
 	days := []string{"Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"}
-	months := []string{"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"}
-	return greeting + ", " + first, days[now.Weekday()] + ", " + strconv.Itoa(now.Day()) + " de " + months[now.Month()-1]
+	return greeting + ", " + first, days[now.Weekday()] + ", " + strconv.Itoa(now.Day()) + " de " + monthNames[now.Month()-1]
+}
+
+// inWords escreve "9 de setembro de 2027".
+func inWords(d time.Time) string {
+	day := strconv.Itoa(d.Day())
+	if d.Day() == 1 {
+		day = "1º"
+	}
+	return day + " de " + monthNames[d.Month()-1] + " de " + strconv.Itoa(d.Year())
 }

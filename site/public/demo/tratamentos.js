@@ -25,7 +25,7 @@ export const nomesDasFaces = ['oclusal', 'mesial', 'distal', 'vestibular', 'ling
 export const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const lista = (itens) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`);
 export const titulo = (t) => t.nome ?? maiuscula(tipos[t.tipo].nome) + (t.dente ? ` do ${t.dente}` : '');
-export const feitoEm = (t) => `feit${tipos[t.tipo].fim}${t.feito === 'antes' ? '' : ` ${quando(t.feito)}`}`;
+export const feitoEm = (t) => `feit${tipos[t.tipo].fim} ${t.feito === 'antes' ? 'antes de chegar aqui' : quando(t.feito)}`;
 export const comecado = (t) => !t.feito && t.sessoes?.feitas > 0;
 
 // "Resina, faces oclusal e mesial"

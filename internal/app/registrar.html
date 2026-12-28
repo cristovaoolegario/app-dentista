@@ -1,0 +1,29 @@
+{{template "cabeca-html" (print "Atendimento de " .Chart.Name)}}
+<body data-acoes="true" data-hoje="{{.Today}}">
+{{template "lateral" .}}
+<div id="tela">
+<header class="cabeca">
+<a class="voltar" href="/pacientes/{{.Chart.ID}}" aria-label="Voltar para {{.Chart.Name}}">{{template "seta"}}<span class="so-pc">{{.Chart.Name}}</span></a>
+<div class="nome"><h1><span class="so-pc">Atendimento de </span>{{.Chart.Name}}</h1><p>Registrar atendimento</p></div>
+</header>
+<main>
+<form method="post" id="atendimento">
+<input type="hidden" name="id" value="{{.NewID}}"><input type="hidden" name="mudancas">
+{{with .Error}}<p class="alerta" role="alert" id="texto-erro">{{.}}</p>{{end}}
+<div class="colunas">
+<section class="cartao escrever"><label for="texto">O que você fez</label>
+<textarea id="texto" name="texto" maxlength="5000" aria-describedby="dica{{if .Error}} texto-erro{{end}}"{{if .Error}} aria-invalid="true"{{end}}>{{.Text}}</textarea>
+<p id="dica">Escreva como fala. Número do dente, tratamento e prazo viram ficha. Se houve alguma intercorrência, conte também.</p>
+<div class="quando"><label class="campo" for="dia">Dia do atendimento</label>
+<input id="dia" name="dia" value="{{.Day}}" inputmode="numeric" maxlength="10" required{{if .DayErr}} aria-invalid="true" aria-describedby="dia-erro"{{end}}>
+{{with .DayErr}}<p class="erro" id="dia-erro">{{.}}</p>{{end}}</div>
+{{if .NoCRO}}<p class="nota">O atendimento fica sem o número do seu CRO. <a href="/ajustes">Escrever o CRO</a></p>{{end}}</section>
+<div class="cartao leitura"><div class="salvar"><button class="botao principal">Salvar o atendimento</button></div></div>
+</div>
+</form>
+</main>
+</div>
+<script type="application/json" id="dados">{{.Chart}}</script>
+<script type="module" src="/static/registrar.js"></script>
+</body>
+</html>

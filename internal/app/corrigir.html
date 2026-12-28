@@ -1,0 +1,25 @@
+{{template "cabeca-html" "Corrigir atendimento"}}
+<body data-acoes="true">
+{{template "lateral" .}}
+<div id="tela">
+<header class="cabeca">
+<a class="voltar" href="/pacientes/{{.PatientID}}" aria-label="Voltar para {{.Name}}">{{template "seta"}}<span class="so-pc">{{.Name}}</span></a>
+<div class="nome"><h1>Corrigir atendimento</h1><p>{{.Name}}, {{.Visit.Day}}</p></div>
+</header>
+<main class="media">
+<section class="cartao atendimento"><h2>Como foi escrito</h2>
+<p>{{.Visit.Text}}</p>
+{{if .Visit.Changes}}<ul class="mudancas">{{range .Visit.Changes}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<p class="autor">{{.Visit.Author}}</p></section>
+<form method="post" class="cartao escrever">
+<input type="hidden" name="id" value="{{.NewID}}">
+<label for="texto">O que estava errado e o que é certo</label>
+<textarea id="texto" name="texto" maxlength="5000" required aria-describedby="dica{{if .Error}} texto-erro{{end}}"{{if .Error}} aria-invalid="true"{{end}}>{{.Text}}</textarea>
+{{with .Error}}<p class="erro" id="texto-erro">{{.}}</p>{{end}}
+<p id="dica">No prontuário não se apaga: o texto original continua na ficha, com a sua correção logo abaixo. Para mudar um dente, use o odontograma.</p>
+<div class="salvar"><button class="botao principal">Salvar a correção</button></div>
+</form>
+</main>
+</div>
+</body>
+</html>
