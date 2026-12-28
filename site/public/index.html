@@ -4,16 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Ficha do dentista</title>
+<title>Ficha do dentista: conte o atendimento e a ficha se atualiza</title>
 <meta name="description" content="Odontograma, plano, retorno e caixa para o dentista que atende sozinho ou em consultório pequeno.">
+<meta name="theme-color" content="#4b1742">
+<link rel="icon" href="static/icone.svg">
+<link rel="stylesheet" href="static/dente.css">
 <link rel="stylesheet" href="pagina.css">
+<script type="module" blocking="render" src="pagina.js"></script>
 </head>
 <body>
-<header>Ficha do dentista</header>
-<main>
+<header class="topo">
+<div class="largura">
+<p class="marca"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-7-2-7 3 0 4 2 4 2.6 11 1.8 1 2.2-6 4.4-6s2.6 7 4.4 6c.6-7 2.6-7 2.6-11 0-5-5-4.6-7-3z"/></svg>Ficha do dentista</p>
+<div class="abertura">
+<div class="chamada">
 <h1>Conte o atendimento e a ficha se atualiza</h1>
-<p>Odontograma, plano, retorno e caixa para o dentista que atende sozinho ou em consultório pequeno.</p>
-<p>Ainda em construção. A demonstração, com pacientes inventados, vai abrir aqui.</p>
+<p class="resumo">Odontograma, plano, retorno e caixa para o dentista que atende sozinho ou em consultório pequeno.</p>
+<p class="nota">A demonstração vai abrir aqui mesmo, sem criar conta e com pacientes inventados.</p>
+</div>
+<figure class="relato">
+<figcaption>Você escreve depois de atender a Helena:</figcaption>
+<blockquote>Restaurei o <mark>36</mark> com resina, <mark>oclusal e mesial</mark>. Volta em <mark>6 meses</mark> para revisão.</blockquote>
+</figure>
+</div>
+</div>
+</header>
+<main>
+<section class="ficha">
+<div class="largura">
+<div class="lados" aria-hidden="true"><span class="direita">Direita do paciente</span><span>Esquerda do paciente</span></div>
+<div id="odontograma" role="img" aria-label="Odontograma da Helena. O 36, que acabou de ser restaurado, e o 17 têm restauração feita. O 46 tem canal e coroa feitos. O 37 tem restauração a fazer. Faltam os quatro sisos."></div>
+<div class="mudancas">
+<p><strong>O 36 passou de vermelho a azul</strong><br>Vermelho é o que falta fazer, azul é o que está feito.</p>
+<p><strong>O plano dela foi para 1 de 2</strong><br>O 37 continua esperando horário.</p>
+<p><strong>A revisão ficou para 9 de setembro</strong><br>Nesse dia, o nome dela aparece em Retornos.</p>
+</div>
+</div>
+</section>
+<section class="retornos">
+<div class="largura">
+<div class="texto">
+<h2>Quem sumiu aparece com a mensagem pronta</h2>
+<p>Limpeza a cada 6 meses, aparelho a cada 30 dias, ou o prazo que você escolher. Passou da hora, o nome sobe para o topo da lista.</p>
+<p>Você lê a mensagem, muda o que quiser e envia pelo seu WhatsApp. O app não manda nada sozinho.</p>
+</div>
+<div class="celular" aria-hidden="true">
+<div class="barra"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><p><b>Chamar Otávio Reis</b><br>(11) 90000-0052</p></div>
+<div class="cartao">
+<b>Mensagem</b>
+<p class="campo">Oi, Otávio! Aqui é do consultório da Dra. Lívia. Já está na hora da sua limpeza. Quer marcar para esta semana? Prefere de manhã ou à tarde?</p>
+<b>Oferecer horários livres</b>
+<p class="horarios"><span>Qua, 14:00</span><span>Sex, 11:00</span><span>Sex, 15:00</span></p>
+</div>
+</div>
+</div>
+</section>
+<section class="plano largura">
+<div class="titulo">
+<h2>Do orçamento à última parcela</h2>
+<p>Orçamento sem resposta fica no alto da lista, com os dias que está parado. Dá para perguntar ao paciente dali mesmo.</p>
+</div>
+<ul>
+<li><span class="desenho" data-plano="11 limpeza feito"></span><span><strong>Limpeza</strong><br>Feita</span><span>R$&nbsp;180,00</span></li>
+<li><span class="desenho" data-plano="26 canal fazer"></span><span><strong>Canal do 26</strong><br>1 de 2 sessões</span><span>R$&nbsp;980,00</span></li>
+<li><span class="desenho" data-plano="26 coroa fazer"></span><span><strong>Coroa do 26</strong><br>Depois do canal</span><span>R$&nbsp;1.450,00</span></li>
+<li><span class="desenho" data-plano="36 restauracao fazer"></span><span><strong>Restauração do 36</strong><br>Sem horário</span><span>R$&nbsp;260,00</span></li>
+<li><span class="desenho" data-plano="38 extracao fazer"></span><span><strong>Extração do 38</strong><br>Sem horário</span><span>R$&nbsp;420,00</span></li>
+</ul>
+<p class="total"><strong>R$&nbsp;3.200,00</strong> com R$&nbsp;90,00 de desconto, em 4 parcelas. A primeira já foi paga.</p>
+</section>
+<section class="detalhes">
+<div class="largura">
+<dl>
+<div><dt>Alergia à vista</dt><dd>O aviso aparece na agenda, na ficha e na tela de quem é o próximo.</dd></div>
+<div><dt>Dentes de leite</dt><dd>O odontograma troca para a dentição da criança.</dd></div>
+<div><dt>Atestado e recibo</dt><dd>Saem com os dados da ficha. O que falta fica marcado até você preencher.</dd></div>
+<div><dt>CID só com autorização</dt><dd>O atestado só leva o CID quando você marca que o paciente deixou.</dd></div>
+</dl>
+<div class="construcao">
+<h2>Ainda em construção</h2>
+<p>O app não aceita contas por enquanto. O próximo passo é uma demonstração para você experimentar nesta página.</p>
+</div>
+</div>
+</section>
 </main>
 </body>
 </html>
