@@ -3,6 +3,7 @@ import { aplica } from './boca.js';
 import { agora, hoje, hora, quando, somaDias, somaMeses } from './datas.js';
 import { centavos, divide, reais, soma } from './dinheiro.js';
 import { comeco } from './exemplos.js';
+import { cabem } from './horarios.js';
 import { comecado, tabela, tipos, titulo } from './tratamentos.js';
 
 const chave = 'ficha-do-dentista-2';
@@ -93,7 +94,10 @@ export function salvaAtendimento(id, texto, mudancas, retorno, resumo) {
 
 /* Agenda */
 
-export const abre = 8 * 60 + 30, fecha = 18 * 60, almoco = [12 * 60, 14 * 60];
+export const abre = 8 * 60 + 30, fecha = 18 * 60, almoco = [12 * 60, 14 * 60], remetente = 'da Dra. Lívia';
+export const real = false; // o produto também aceita outros tempos, horas e motivos
+export const aberto = () => true;
+export const porRegistrar = (c) => Boolean(c.atendido && !c.registrado);
 const porHora = (a, b) => a.data.localeCompare(b.data) || a.inicio - b.inicio;
 export const dia = (data = hoje) => estado.agenda.filter((c) => c.data === data).sort(porHora);
 export const consulta = (id) => dia().find((c) => c.quem === id);
@@ -104,21 +108,8 @@ export const consultaDe = (tratamento) => valem().find((c) => c.tratamento === t
 export const proximaDe = (id) => valem().find((c) => c.quem === id && c.data > hoje);
 export const comHorario = () => valem().filter((c) => c.retorno && c.data > hoje);
 
-// Horários em que cabem `min` minutos: as horas cheias ou, se nenhuma couber, o começo do intervalo livre.
-export function livres(data, min, menos) {
-  const ocupados = [almoco, ...dia(data).filter((c) => c.id !== menos && c.situacao !== 'faltou').map((c) => [c.inicio, c.inicio + c.min]), [fecha, fecha]].sort((a, b) => a[0] - b[0]);
-  const achados = [];
-  let de = data < hoje ? fecha : data === hoje ? Math.max(abre, Math.ceil(agora / 30) * 30) : abre;
-  for (const [comeca, acaba] of ocupados) {
-    if (comeca - de >= min) {
-      const cheias = [];
-      for (let i = Math.ceil(de / 60) * 60; i + min <= comeca; i += 60) cheias.push(i);
-      achados.push(...(cheias.length ? cheias : [de]));
-    }
-    de = Math.max(de, acaba);
-  }
-  return achados;
-}
+export const ocupados = (data, menos) => dia(data).filter((c) => c.id !== menos && c.situacao !== 'faltou').map((c) => [c.inicio, c.min]);
+export const livres = (data, min, menos) => (data < hoje ? [] : cabem(ocupados(data, menos), min, { abre, fecha, almoco, desde: data === hoje ? Math.ceil(agora / 30) * 30 : abre }));
 
 const as = (data, inicio) => `${quando(data).replace(/^em /, 'dia ')}, às ${hora(inicio)}`;
 
@@ -135,14 +126,15 @@ export function marca({ quem, oque, tratamento, data, inicio, min, retorno }) {
 }
 
 export function muda(cid, data, inicio) {
-  comDesfazer(`Horário mudado para ${as(data, inicio)}`, (s) => Object.assign(s.agenda.find((c) => c.id === cid), { data, inicio, situacao: 'marcado' }));
+  return comDesfazer(`Horário mudado para ${as(data, inicio)}`, (s) => Object.assign(s.agenda.find((c) => c.id === cid), { data, inicio, situacao: 'marcado' }));
 }
 
 export function desmarca(cid, voltar) {
-  comDesfazer('Horário desmarcado', (s) => {
+  return comDesfazer('Horário desmarcado', (s) => {
     const c = s.agenda.find((x) => x.id === cid);
     s.agenda = s.agenda.filter((x) => x !== c);
     if (voltar) s.retornos.push({ id: novoId(s, 'r'), quem: c.quem, motivo: c.oque, tratamento: c.tratamento, min: c.min, data: c.data, porque: 'Desmarcado' });
+    return true;
   });
 }
 

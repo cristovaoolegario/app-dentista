@@ -8,12 +8,32 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Appointment struct {
+	ID          pgtype.UUID
+	ClinicID    pgtype.UUID
+	PatientID   pgtype.UUID
+	Day         pgtype.Date
+	Start       int16
+	Minutes     int16
+	What        string
+	TreatmentID pgtype.UUID
+	State       string
+	CancelledBy string
+	Recalled    bool
+	VisitID     pgtype.UUID
+	CreatedAt   pgtype.Timestamptz
+}
+
 type Clinic struct {
 	ID        pgtype.UUID
 	Name      string
 	Phone     string
 	Weekdays  []int32
 	CreatedAt pgtype.Timestamptz
+	Opens     int16
+	Closes    int16
+	LunchFrom pgtype.Int2
+	LunchTo   pgtype.Int2
 }
 
 type LoginToken struct {
@@ -60,13 +80,17 @@ type PatientLog struct {
 }
 
 type Recall struct {
-	ID        pgtype.UUID
-	PatientID pgtype.UUID
-	VisitID   pgtype.UUID
-	Reason    string
-	Due       pgtype.Date
-	ClosedOn  pgtype.Date
-	CreatedAt pgtype.Timestamptz
+	ID            pgtype.UUID
+	PatientID     pgtype.UUID
+	VisitID       pgtype.UUID
+	Reason        string
+	Due           pgtype.Date
+	ClosedOn      pgtype.Date
+	CreatedAt     pgtype.Timestamptz
+	AppointmentID pgtype.UUID
+	TreatmentID   pgtype.UUID
+	Why           string
+	MessagedOn    pgtype.Date
 }
 
 type Session struct {

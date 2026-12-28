@@ -46,6 +46,8 @@ Abra http://localhost:8080, peça o link e leia-o em http://localhost:8025, que 
 
 Quem separa os consultórios é o Postgres, linha a linha. O servidor liga-se como `app_user`, diz ao banco quem está pedindo, e recusa arrancar como dono das tabelas.
 
+A agenda, os retornos e o odontograma são os mesmos módulos da demonstração, servidos a partir de `site/public/demo`; a lista está em `internal/app/paginas.go`. Só `dados.js` e `enderecos.js` existem dos dois lados, com os mesmos nomes: na demonstração guardam no navegador, no produto enviam um formulário ao servidor. Quem muda um módulo partilhado muda os dois, por isso corra os testes de ambos.
+
 ## Testar
 
 ```

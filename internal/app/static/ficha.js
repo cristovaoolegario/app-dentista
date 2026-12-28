@@ -2,7 +2,7 @@
 import { deLeite, dente, direitaDoPaciente, inferior, nome, quadrante } from './dente.js';
 import { marcas, pendentes } from './boca.js';
 import { anotacao, dados, monta, nasceram, paraGuardar } from './dados-da-ficha.js';
-import { completa, quando } from './datas.js';
+import { completa, hora, quando } from './datas.js';
 import { e } from './dom.js';
 import { desenho, legenda, linha, odontograma, painel, painelTratamento } from './pecas.js';
 import { comecado, detalhe, frase, maiuscula, tipos, titulo } from './tratamentos.js';
@@ -107,6 +107,6 @@ function mostrar() {
 document.getElementById('fazer').replaceChildren(
   e('div', { class: 'titulo' }, e('h2', {}, 'A fazer'), falta.length > 1 && e('span', {}, `${falta.length} tratamentos`)),
   ...(falta.length ? falta.map((t) => linha(e('span', { class: 'figura' }, desenho(t)), titulo(t),
-    [comecado(t) ? `${t.sessoes.feitas} de ${t.sessoes.total} sessões` : detalhe(t), `anotado ${quando(t.anotado)}`].filter(Boolean).map((s, i) => (i ? s : maiuscula(s))).join(', ')))
+    [comecado(t) ? `${t.sessoes.feitas} de ${t.sessoes.total} sessões` : detalhe(t), dados.marcados?.[t.id] ? `marcad${tipos[t.tipo].fim} para ${quando(dados.marcados[t.id].data).replace(/^em /, 'dia ')} às ${hora(dados.marcados[t.id].inicio)}` : `anotado ${quando(t.anotado)}`].filter(Boolean).map((s, i) => (i ? s : maiuscula(s))).join(', ')))
     : [e('p', { class: 'vazio' }, 'Nada a fazer por agora.')]));
 mostrar();

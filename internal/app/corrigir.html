@@ -1,6 +1,6 @@
 {{template "cabeca-html" "Corrigir atendimento"}}
 <body data-acoes="true">
-{{template "lateral" .}}
+{{template "lateral" (.Menu "pacientes")}}
 <div id="tela">
 <header class="cabeca">
 <a class="voltar" href="/pacientes/{{.PatientID}}" aria-label="Voltar para {{.Name}}">{{template "seta"}}<span class="so-pc">{{.Name}}</span></a>

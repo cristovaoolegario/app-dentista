@@ -276,7 +276,7 @@ func TestFichasNaTela(t *testing.T) {
 			must(t, p.Locator("tbody a").First().Click()) // a linha toda abre a ficha no celular
 			s.title("Davi Rocha")
 			s.visit("/hoje")
-			s.sees("main", "Chegou alguém novo?")
+			s.sees("main", "Nenhum horário marcado.")
 			s.looks("17-hoje")
 		})
 	}

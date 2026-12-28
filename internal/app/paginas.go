@@ -41,7 +41,9 @@ type asset struct {
 }
 
 // shared é o que o produto usa da demonstração tal como está.
-var shared = []string{"demo.css", "boca.js", "datas.js", "dom.js", "leitor.js", "leitura.js", "pecas.js", "tratamentos.js"}
+// Os dados e os endereços não: esses módulos existem dos dois lados, com os mesmos nomes.
+var shared = []string{"demo.css", "agenda.js", "boca.js", "datas.js", "dia-de-hoje.js", "dinheiro.js", "dom.js", "horarios.js", "leitor.js",
+	"leitura.js", "mensagem.js", "pecas.js", "retornos.js", "tela.js", "tratamentos.js"}
 
 // static serve os ficheiros do produto e os que ele partilha com a apresentação e
 // a demonstração. O navegador guarda-os, mas pergunta sempre se mudaram: uma

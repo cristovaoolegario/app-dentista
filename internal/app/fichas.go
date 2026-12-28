@@ -2,6 +2,7 @@ package app
 
 import (
 	"cmp"
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
@@ -60,7 +61,10 @@ var conditionNames = []condition{{Key: "asma", Name: "Asma"}, {Key: "pressao", N
 var kinships = map[string]string{"mae": "mãe", "pai": "pai", "avos": "avó ou avô", "outro": "responsável"}
 
 // frame é o que o menu mostra em todas as páginas.
-type frame struct{ Person, Clinic, cro string }
+type frame struct {
+	Person, Clinic, cro string
+	Due                 int64 // retornos que já passaram da hora
+}
 
 // patientForm é o formulário da ficha, nova ou não. Values traz o que a pessoa
 // escreveu, para nada se perder quando há um erro.
@@ -74,6 +78,7 @@ type patientForm struct {
 	Birth        pgtype.Date
 	Conditions   []string
 	guardedSoFar bool // já tinha responsável
+	Book         bool // veio da agenda: depois de criar, volta para marcar
 }
 
 func (f patientForm) Minor() bool { return minor(f.Birth, time.Now()) }
@@ -151,7 +156,11 @@ func inClinic(h func(*http.Request, *store.Queries, frame) (reply, error)) func(
 		if clinic.Name == "" {
 			return redirect(r, "/primeiro-acesso"), nil
 		}
-		return h(r, q, frame{Person: me.Name, Clinic: clinic.Name, cro: me.Cro})
+		due, err := q.CountDue(r.Context())
+		if err != nil {
+			return nil, err
+		}
+		return h(r, q, frame{Person: me.Name, Clinic: clinic.Name, cro: me.Cro, Due: due})
 	}
 }
 
@@ -177,21 +186,12 @@ func patients(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	var found []store.SearchPatientsRow
 	v.Recent = v.Query == "" && v.Total > 10 && !r.URL.Query().Has("todas")
 	if v.Recent {
-		recent, err := q.RecentPatients(r.Context())
-		if err != nil {
-			return nil, err
-		}
-		for _, p := range recent {
-			found = append(found, store.SearchPatientsRow(p))
-		}
+		found, err = recentPatients(r.Context(), q)
 	} else {
-		search := store.SearchPatientsParams{Words: strings.Fields(v.Query)}
-		if n := digits(v.Query); n != "" && !letters.MatchString(v.Query) {
-			search = store.SearchPatientsParams{Words: []string{}, Phone: n}
-		}
-		if found, err = q.SearchPatients(r.Context(), search); err != nil {
-			return nil, err
-		}
+		found, err = searchPatients(r.Context(), q, v.Query)
+	}
+	if err != nil {
+		return nil, err
 	}
 	for _, p := range found {
 		row := patientRow{ID: p.ID.String(), Name: called(p.Name, p.SocialName), Age: age(p.Birth, time.Now()), Phone: formatPhone(p.Phone)}
@@ -209,7 +209,24 @@ func patients(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	return page(http.StatusOK, "pacientes.html", v), nil
 }
 
-type item struct{ Label, Value string }
+func recentPatients(ctx context.Context, q *store.Queries) (list []store.SearchPatientsRow, err error) {
+	recent, err := q.RecentPatients(ctx)
+	for _, p := range recent {
+		list = append(list, store.SearchPatientsRow(p))
+	}
+	return list, err
+}
+
+// searchPatients procura pelo telefone, se só vierem números, ou por palavras do nome.
+func searchPatients(ctx context.Context, q *store.Queries, query string) ([]store.SearchPatientsRow, error) {
+	search := store.SearchPatientsParams{Words: strings.Fields(query)}
+	if n := digits(query); n != "" && !letters.MatchString(query) {
+		search = store.SearchPatientsParams{Words: []string{}, Phone: n}
+	}
+	return q.SearchPatients(ctx, search)
+}
+
+type item struct{ Label, Value, Note string }
 
 type patientView struct {
 	frame
@@ -221,6 +238,7 @@ type patientView struct {
 	Chart                chart
 	Visits               []visitView
 	Recalls              []recallView
+	Slots                []item // os próximos horários; Value é o dia, para o abrir na agenda
 }
 
 func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
@@ -268,7 +286,25 @@ func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
 		return nil, err
 	}
 	for _, c := range recalls {
-		v.Recalls = append(v.Recalls, recallView{c.ID.String(), c.Reason + " em " + inWords(c.Due.Time), "Combinado no atendimento de " + formatDate(c.AgreedOn)})
+		row := recallView{c.ID.String(), c.Reason + " em " + inWords(c.Due.Time), "Combinado no atendimento de " + formatDate(c.AgreedOn)}
+		if c.Why != "" {
+			row.Title = c.Reason
+			row.Agreed = map[string]string{"faltou": "Não veio em ", "desmarcado": "Desmarcado em "}[c.Why] + formatDate(c.Due)
+		}
+		v.Recalls = append(v.Recalls, row)
+	}
+	upcoming, err := q.UpcomingOf(r.Context(), store.UpcomingOfParams{PatientID: p.ID, Day: dateOf(now)})
+	if err != nil {
+		return nil, err
+	}
+	v.Chart.Booked = map[string]slot{}
+	for _, a := range upcoming {
+		v.Slots = append(v.Slots, item{a.What, iso(a.Day), dayAndTime(a.Day.Time, a.Start)})
+		if s := slotOf(a); s.Treatment != "" {
+			if _, sooner := v.Chart.Booked[s.Treatment]; !sooner {
+				v.Chart.Booked[s.Treatment] = s
+			}
+		}
 	}
 	payment, whose := "Particular", "WhatsApp"
 	if p.Insured {
@@ -277,7 +313,7 @@ func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	sub := []string{age(p.Birth, time.Now()), strings.ToLower(payment), formatPhone(p.Phone)}
 	add := func(to *[]item, label, value string) {
 		if value != "" {
-			*to = append(*to, item{label, value})
+			*to = append(*to, item{Label: label, Value: value})
 		}
 	}
 	if p.SocialName != "" {
@@ -316,7 +352,7 @@ func patient(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	if minor(p.Birth, time.Now()) {
 		notes = "Como é no consultório"
 	}
-	for _, i := range []item{{"Alergias", p.Allergies}, {"Remédios de todo dia", p.Medicines}, {"Condições", strings.Join(names, ", ")}} {
+	for _, i := range []item{{Label: "Alergias", Value: p.Allergies}, {Label: "Remédios de todo dia", Value: p.Medicines}, {Label: "Condições", Value: strings.Join(names, ", ")}} {
 		if i.Value == "" {
 			i.Value = "Nada anotado"
 		}
@@ -346,8 +382,8 @@ func readPatient(r *http.Request, q *store.Queries) (p store.Patient, ok bool, e
 	return p, p.ID.Valid, err
 }
 
-func newPatient(_ *http.Request, _ *store.Queries, f frame) (reply, error) {
-	return page(http.StatusOK, "editar.html", patientForm{frame: f, New: true, ID: newID().String(), Title: "Nova ficha",
+func newPatient(r *http.Request, _ *store.Queries, f frame) (reply, error) {
+	return page(http.StatusOK, "editar.html", patientForm{frame: f, New: true, ID: newID().String(), Title: "Nova ficha", Book: r.URL.Query().Has("marcar"),
 		Values: map[string]string{"payment": "particular"}}), nil
 }
 
@@ -385,7 +421,7 @@ func formOf(p store.Patient, f frame) patientForm {
 }
 
 func createPatient(r *http.Request, q *store.Queries, f frame) (reply, error) {
-	v := patientForm{frame: f, New: true, Title: "Nova ficha"}
+	v := patientForm{frame: f, New: true, Title: "Nova ficha", Book: r.PostFormValue("marcar") != ""}
 	var id pgtype.UUID
 	if id.Scan(r.PostFormValue("id")) != nil {
 		id = newID()
@@ -402,6 +438,9 @@ func createPatient(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	created, err := q.CreatePatient(r.Context(), p)
 	if err != nil {
 		return nil, err
+	}
+	if v.Book {
+		return redirect(r, "/agenda?marcar="+v.ID), nil
 	}
 	if created == 0 { // o mesmo formulário, enviado outra vez
 		return redirect(r, "/pacientes/"+v.ID), nil
@@ -658,3 +697,11 @@ func parseCPF(s string) (string, bool) {
 	}
 	return n[:3] + "." + n[3:6] + "." + n[6:9] + "-" + n[9:], true
 }
+
+// menuView é a lateral, com a página em que se está.
+type menuView struct {
+	frame
+	Active string
+}
+
+func (f frame) Menu(active string) menuView { return menuView{f, active} }

@@ -83,6 +83,20 @@ func TestHorariosLivres(t *testing.T) {
 	})
 }
 
+// O que o produto tem a mais: sem almoço, e gente marcada fora do horário.
+func TestContasDaAgenda(t *testing.T) {
+	t.Parallel()
+	p := open(t, "", 390)
+	tabela(t, p, `async (casos) => {
+		const { cabem, bate } = await import(new URL("demo/horarios.js", location.href));
+		return casos.map((c) => { const [ocupados, ...n] = JSON.parse(c); return n.length > 2 ? cabem(ocupados, n[0], { abre: n[1], fecha: n[2], almoco: n[3] }).join(" ") : String(bate(ocupados, ...n)); }).join("\n");
+	}`, [][2]string{
+		{"[[], 60, 660, 840, null]", "660 720 780"}, {"[[], 60, 660, 840, [720, 780]]", "660 780"}, {"[[[600, 90]], 30, 660, 780, null]", "720"},
+		{"[[[900, 60]], 60, 660, 780, null]", "660 720"}, {"[[[690, 20], [720, 30]], 45, 660, 840, null]", "780"}, {"[[], 180, 660, 780, null]", ""},
+		{"[[[600, 60]], 660, 30]", "false"}, {"[[[600, 60]], 570, 30]", "false"}, {"[[[600, 60]], 659, 5]", "true"}, {"[[[600, 60]], 540, 240]", "true"},
+	})
+}
+
 func TestMarcarHorario(t *testing.T) {
 	for _, width := range []int{390, 1440} {
 		t.Run(strconv.Itoa(width), func(t *testing.T) {

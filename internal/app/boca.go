@@ -202,14 +202,15 @@ type sessions struct {
 
 // chart é o que o odontograma precisa de saber.
 type chart struct {
-	ID       string `json:"id"`
-	Name     string `json:"nome"`
-	Child    bool   `json:"crianca"`
-	Milk     bool   `json:"soLeite"` // antes dos seis anos, ainda só há dentes de leite
-	Tooth    int    `json:"escolhido,omitempty"`
-	Marks    []mark `json:"marcas"`
-	First    []mark `json:"primeiras"`
-	FirstDay string `json:"primeiroDia,omitempty"`
+	ID       string          `json:"id"`
+	Name     string          `json:"nome"`
+	Child    bool            `json:"crianca"`
+	Milk     bool            `json:"soLeite"` // antes dos seis anos, ainda só há dentes de leite
+	Tooth    int             `json:"escolhido,omitempty"`
+	Marks    []mark          `json:"marcas"`
+	First    []mark          `json:"primeiras"`
+	FirstDay string          `json:"primeiroDia,omitempty"`
+	Booked   map[string]slot `json:"marcados,omitempty"` // por tratamento, o próximo horário
 }
 
 // Dos seis aos doze anos convivem os dois tipos de dente.
@@ -226,17 +227,7 @@ func readChart(ctx context.Context, q *store.Queries, p store.Patient, now time.
 		return v, err
 	}
 	for _, t := range list {
-		m := mark{ID: t.ID.String(), Kind: t.Kind, Tooth: t.Tooth.Int16, Faces: t.Faces, Material: t.Material, Noted: iso(t.FoundOn)}
-		switch t.State {
-		case "feito":
-			m.Done = iso(t.DoneOn)
-		case "veio":
-			m.Done = "antes"
-		}
-		if t.Planned > 0 {
-			m.Sessions = &sessions{t.Sessions, t.Planned, iso(t.StartedOn)}
-		}
-		v.Marks = append(v.Marks, m)
+		v.Marks = append(v.Marks, markOf(t))
 	}
 	first, err := q.FirstDay(ctx, p.ID)
 	if err != nil {
@@ -264,6 +255,20 @@ func readChart(ctx context.Context, q *store.Queries, p store.Patient, now time.
 		v.First = append(v.First, m)
 	}
 	return v, nil
+}
+
+func markOf(t store.Treatment) mark {
+	m := mark{ID: t.ID.String(), Kind: t.Kind, Tooth: t.Tooth.Int16, Faces: t.Faces, Material: t.Material, Noted: iso(t.FoundOn)}
+	switch t.State {
+	case "feito":
+		m.Done = iso(t.DoneOn)
+	case "veio":
+		m.Done = "antes"
+	}
+	if t.Planned > 0 {
+		m.Sessions = &sessions{t.Sessions, t.Planned, iso(t.StartedOn)}
+	}
+	return m
 }
 
 // has diz se todas as marcas a mudar ainda estão na ficha.

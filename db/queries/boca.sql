@@ -43,7 +43,7 @@ insert into visits (id, patient_id, day, body, changes) values (@id, @patient_id
 insert into visit_corrections (id, visit_id, patient_id, body) values (@id, @visit_id, @patient_id, @body) on conflict (id) do nothing;
 
 -- name: Recalls :many
-select r.*, v.day as agreed_on from recalls r join visits v on v.id = r.visit_id
+select r.*, v.day as agreed_on from recalls r left join visits v on v.id = r.visit_id
  where r.patient_id = @patient_id and r.closed_on is null order by r.due, r.created_at;
 
 -- name: CreateRecall :exec

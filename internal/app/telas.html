@@ -1,0 +1,10 @@
+{{template "cabeca-html" .Title}}
+{{template "corpo" .}}
+{{template "lateral" (.Menu .Screen)}}
+<div id="tela">
+<header class="cabeca"><div class="nome"><h1>{{.Title}}</h1></div></header>
+<main>{{template "sem-codigo"}}</main>
+</div>
+{{template "dados" .Data}}
+</body>
+</html>
