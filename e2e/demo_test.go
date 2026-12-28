@@ -81,7 +81,7 @@ func TestDemoTelas(t *testing.T) {
 						if (c.matches("button, .botao") && r.height < 40 && !c.matches(".bloco")) erros.push("baixo: " + nome);
 						if (r.right > innerWidth + 1 || r.left < -1) erros.push("fora da tela: " + nome);
 					}
-					for (const a of document.querySelectorAll("a[href^='#']")) if (!/^#(hoje|pacientes|agenda|retornos|planos|caixa|documentos|mais|agenda\/\d{4}-\d\d-\d\d|documento\/\w+|paciente\/[a-z]+(\/atendimento)?|plano\/[a-z]+(\/novo|\/folha)?)$/.test(a.getAttribute("href"))) erros.push("link: " + a.href);
+					for (const a of document.querySelectorAll("a[href^='#']")) if (!/^#(hoje|passeio|pacientes|agenda|retornos|planos|caixa|documentos|mais|agenda\/\d{4}-\d\d-\d\d|documento\/\w+|paciente\/[a-z]+(\/atendimento)?|plano\/[a-z]+(\/novo|\/folha)?)$/.test(a.getAttribute("href"))) erros.push("link: " + a.href);
 					return erros.join("\n");
 				}`)
 				must(t, err)

@@ -12,7 +12,7 @@ h1:focus { outline: 0; }
 .icone { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Moldura: menu à esquerda no computador, embaixo no celular */
-.lateral { position: fixed; inset: 0 auto 0 0; width: 233px; padding: 24px 12px; background: var(--berinjela); color: #ecd5e4; }
+.lateral { position: fixed; inset: var(--passeio, 0px) auto 0 0; width: 233px; padding: 24px 12px; background: var(--berinjela); color: #ecd5e4; }
 .consultorio { padding: 0 12px 22px; font-size: 14px; }
 .consultorio strong { color: #fff; font-size: 18px; }
 #menu { display: grid; gap: 4px; }
@@ -157,7 +157,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 .erro:empty { display: none; }
 
 /* Painel de correção */
-.painel { width: 380px; max-width: none; height: 100%; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: #fff; color: inherit; }
+.painel { width: 380px; max-width: none; height: calc(100% - var(--passeio, 0px)); max-height: none; margin: var(--passeio, 0px) 0 0 auto; padding: 0; border: 0; background: #fff; color: inherit; }
 .painel::backdrop { background: rgb(42 23 38 / 35%); }
 .painel form { display: flex; flex-direction: column; min-height: 100%; }
 .painel header { display: flex; justify-content: space-between; gap: 12px; padding: 32px 24px 20px; }
@@ -281,6 +281,17 @@ fieldset:not(.com-quadrado) > .opcoes { margin-top: 8px; }
 .painel textarea { min-height: 170px; font-size: 16px; }
 .painel textarea.alta { min-height: 380px; }
 
+/* Passeio guiado: por cima de tudo, também do painel que estiver aberto */
+html { scroll-padding-top: var(--passeio, 0px); }
+body { padding-top: var(--passeio, 0px); }
+#passeio { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 14px 32px; background: var(--pessego); }
+#passeio p { flex: 1 1 460px; }
+#passeio .botoes { flex-wrap: nowrap; gap: 8px; }
+#passeio .botao { min-height: 44px; margin: 0; }
+#passeio .botao:not(.texto, .principal) { border-color: #fff; background: #fff; }
+#passeio .texto { padding-inline: 8px; color: #5a1f08; text-decoration: underline; }
+#passeio :focus-visible { outline-color: var(--berinjela); }
+
 /* Folha de papel */
 .com-folha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); align-items: start; gap: 32px; }
 .formulario { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; padding-bottom: 20px; }
@@ -312,6 +323,10 @@ fieldset:not(.com-quadrado) > .opcoes { margin-top: 8px; }
 @media (max-width: 860px) {
   .so-pc { display: none !important; }
   body { padding-bottom: 88px; }
+  #passeio { padding: 12px 16px; }
+  #passeio p { flex-basis: 100%; }
+  #passeio .botoes { flex: 1; justify-content: flex-end; }
+  #passeio .texto { margin-right: auto; padding-inline: 0; }
   #tela { margin: 0; padding: 0; }
   .consultorio { display: none; }
   .lateral { z-index: 1; inset: auto 0 0; width: auto; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: #fff; }
@@ -418,14 +433,24 @@ fieldset:not(.com-quadrado) > .opcoes { margin-top: 8px; }
 
 @media (max-width: 360px) {
   .registro.com-figuras > .botoes { grid-row: 4; }
+  #passeio .botao { padding-inline: 12px; }
+  #passeio .texto { padding-inline: 0; white-space: nowrap; }
 }
 @media (min-width: 861px) and (max-width: 1240px) {
   .formulario > .campo { grid-column: 1 / -1 !important; }
 }
 
+/* Celular deitado: a barra fixa comeria a tela. */
+@media (max-height: 480px) {
+  html { scroll-padding-top: 0; }
+  #passeio { position: absolute; }
+  .painel { height: 100%; margin-top: 0; }
+  .painel #passeio { position: static; }
+}
+
 /* No papel sai só a folha. */
 @media print {
-  .lateral, .cabeca, .salvo, .com-folha > .cartao { display: none !important; }
+  .lateral, #passeio, .cabeca, .salvo, .com-folha > .cartao { display: none !important; }
   body, #tela, main { display: block; margin: 0; padding: 0; background: #fff; }
   .com-folha { display: block; }
   .folha { min-height: 0; padding: 0; border: 0; print-color-adjust: exact; }

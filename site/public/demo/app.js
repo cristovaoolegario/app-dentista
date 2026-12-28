@@ -8,6 +8,7 @@ import { e, icone } from './dom.js';
 import { telaFicha } from './ficha.js';
 import { telaHoje } from './hoje.js';
 import { telaMais } from './mais.js';
+import { abrePasso, acompanha, atualizaPasseio } from './passeio.js';
 import { telaPacientes } from './pacientes.js';
 import { telaFolha, telaNovoPlano, telaPlano, telaPlanos } from './planos.js';
 import { telaRetornos } from './retornos.js';
@@ -42,7 +43,8 @@ function menu(aba) {
 }
 
 function mostrar() {
-  const endereco = location.hash.slice(1) || 'hoje', mudou = endereco !== aqui;
+  const endereco = acompanha(location.hash.slice(1) || 'hoje', aqui === undefined), mudou = endereco !== aqui;
+  if (!endereco) return;
   const foco = document.activeElement, alvo = foco?.id ? `#${CSS.escape(foco.id)}` : foco?.dataset?.dente ? `[data-dente="${foco.dataset.dente}"]` : null;
   const t = tela(endereco), a = avisoEm(endereco);
   const dois = (pc, celular) => (celular ? [e('span', { class: 'so-pc' }, pc), e('span', { class: 'so-celular' }, celular)] : pc);
@@ -62,6 +64,8 @@ function mostrar() {
     titulo.focus({ preventScroll: true });
   } else if (alvo) document.querySelector(alvo)?.focus({ preventScroll: true });
   aqui = endereco;
+  atualizaPasseio();
+  abrePasso();
 }
 
 addEventListener('hashchange', mostrar);

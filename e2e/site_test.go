@@ -121,7 +121,7 @@ func TestPagina(t *testing.T) {
 				const [total, desconto] = document.querySelector(".total").innerText.match(/R\$\s[\d.]+,00/g).map(reais);
 				return soma - desconto === total;
 			}`, true)
-			check("links", `() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href")).join()`, "")
+			check("links", `() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href")).join()`, "demo/#passeio,demo/#explorar,demo/#passeio")
 			shot(t, p, "pagina-"+strconv.Itoa(width))
 		})
 	}
