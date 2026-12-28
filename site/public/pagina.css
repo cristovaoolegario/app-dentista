@@ -1,0 +1,23 @@
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px clamp(20px, 5vw, 48px) 56px;
+  background: #4b1742;
+  color: #f1dfeb;
+  font: 20px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+header { color: #fff; font-size: 18px; font-weight: 700; }
+main { max-width: 760px; padding-top: 56px; }
+
+h1 {
+  margin: 0 0 24px;
+  color: #fff;
+  font-size: clamp(40px, 5.6vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+p { max-width: 42ch; margin: 0 0 16px; }
