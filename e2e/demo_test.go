@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"strconv"
+	"strings"
 	"testing"
 
 	pw "github.com/mxschmitt/playwright-go"
@@ -47,6 +48,20 @@ func TestDemoTelas(t *testing.T) {
 				{"paciente/davi", "Davi Rocha"},
 				{"paciente/sofia", "Sofia Lemos"},
 				{"paciente/irene", "Irene Campos"},
+				{"agenda", "8 a 12 de março"},
+				{"agenda/2027-03-31", "29 de março a 2 de abril"},
+				{"retornos", "Retornos"},
+				{"planos", "Planos de tratamento"},
+				{"plano/tiago", "Plano de Tiago Nunes"},
+				{"plano/otavio", "Plano de Otávio Reis"},
+				{"plano/sofia", "Plano de Sofia Lemos"},
+				{"plano/marcelo/novo", "Plano de Marcelo Pinto"},
+				{"plano/tiago/folha", "Folha do plano"},
+				{"caixa", "Caixa de março"},
+				{"documentos", "Documentos"},
+				{"documento/novo", "Novo documento"},
+				{"documento/doc3", "Orientações depois do canal"},
+				{"mais", "Lívia Moura"},
 				{"paciente/helena/atendimento", "Helena Prates"},
 			} {
 				vai(t, p, tela.endereco)
@@ -63,17 +78,17 @@ func TestDemoTelas(t *testing.T) {
 						if (!c.checkVisibility()) continue;
 						const r = c.getBoundingClientRect(), nome = c.getAttribute("aria-label") || c.innerText || c.labels?.[0]?.innerText;
 						if (!nome?.trim()) erros.push("sem nome: " + c.outerHTML.slice(0, 80));
-						if (c.matches("button, .botao") && r.height < 40) erros.push("baixo: " + nome);
+						if (c.matches("button, .botao") && r.height < 40 && !c.matches(".bloco")) erros.push("baixo: " + nome);
 						if (r.right > innerWidth + 1 || r.left < -1) erros.push("fora da tela: " + nome);
 					}
-					for (const a of document.querySelectorAll("a[href^='#']")) if (!/^#(hoje|pacientes|paciente\/[a-z]+(\/atendimento)?)$/.test(a.getAttribute("href"))) erros.push("link: " + a.href);
+					for (const a of document.querySelectorAll("a[href^='#']")) if (!/^#(hoje|pacientes|agenda|retornos|planos|caixa|documentos|mais|agenda\/\d{4}-\d\d-\d\d|documento\/\w+|paciente\/[a-z]+(\/atendimento)?|plano\/[a-z]+(\/novo|\/folha)?)$/.test(a.getAttribute("href"))) erros.push("link: " + a.href);
 					return erros.join("\n");
 				}`)
 				must(t, err)
 				if got != "" {
 					t.Errorf("%s: %v", tela.endereco, got)
 				}
-				shot(t, p, "demo-"+strconv.Itoa(width)+"-"+map[bool]string{true: "registrar", false: tela.titulo}[tela.endereco == "paciente/helena/atendimento"])
+				shot(t, p, "demo-"+strconv.Itoa(width)+"-"+strings.ReplaceAll(tela.endereco, "/", "-"))
 			}
 		})
 	}
@@ -271,14 +286,14 @@ func TestMarcarNoDente(t *testing.T) {
 	must(t, p.Locator("dialog [value=oclusal]").Check())
 	clica(t, p, "dialog footer button")
 	quantos(t, p, "[data-dente='34'] .dente .restauracao.fazer", 1)
-	tem(t, p, "main", "Sem preço")
+	tem(t, p, "main", "Ainda não enviado")
 }
 
 func TestProcurar(t *testing.T) {
 	t.Parallel()
 	p := open(t, "demo/#pacientes", 390)
-	quantos(t, p, "tbody tr", 10)
-	for escrito, n := range map[string]int{"celia": 1, "90000-0041": 1, "ROCHA": 1, "zé": 0, "": 10} {
+	quantos(t, p, "tbody tr", 17)
+	for escrito, n := range map[string]int{"celia": 1, "90000-0041": 1, "ROCHA": 1, "zé": 0, "": 17} {
 		must(t, p.Locator("#procura").Fill(escrito))
 		quantos(t, p, "tbody tr", n)
 	}

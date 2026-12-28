@@ -1,13 +1,15 @@
 // A ficha: odontograma, plano, retorno e atendimentos.
 import { dente, deLeite, nome } from '../static/dente.js';
-import { aviso, consulta, desfaz, doPlano, marcas, mudaTratamento, nasceu, paciente, situacao } from './dados.js';
-import { completa, porExtenso } from './datas.js';
+import { painelMarcar } from './agenda.js';
+import { consulta, doPlano, marcas, mudaTratamento, nasceu, naFase, paciente, porMarcar, retornoDe, situacao } from './dados.js';
+import { completa, haDias, hoje, porExtenso, quando } from './datas.js';
+import { reais } from './dinheiro.js';
+import { novoDocumento } from './documentos.js';
 import { e, icone } from './dom.js';
 import { desenho, legenda, linha, odontograma, painelTratamento } from './pecas.js';
 import { comecado, feitoEm, frase, maiuscula, tipos, titulo } from './tratamentos.js';
 
 const quadranteDe = (n) => ((Math.floor(n / 10) - 1) % 4) + 1;
-const reais = (n) => (n === null ? 'Sem preço' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
 
 let vista = {};
 export const escolhe = (id, n) => { vista = { id, dente: n, quadrante: quadranteDe(n) }; };
@@ -37,7 +39,7 @@ function detalheDoDente(id, p, n, mostrar) {
 }
 
 export function telaFicha(id, mostrar) {
-  const p = paciente(id), a = aviso();
+  const p = paciente(id), volta = retornoDe(id), enviado = naFase(paciente(id), 'enviado').length > 0;
   if (vista.id !== id) comeca(id, p);
   const denticao = vista.denticao ?? p.denticao ?? 'adulto';
   const plano = doPlano(p), feitos = plano.filter((t) => t.feito).length;
@@ -47,7 +49,6 @@ export function telaFicha(id, mostrar) {
     sub: [`${p.idade} anos`, p.responsavel?.[0] ?? 'particular'].join(', '), subPC: `, ${p.responsavel ? `${p.responsavel[1]}, ` : ''}${p.fone}`,
     acoes: e('a', { class: 'botao principal', href: `#paciente/${id}/atendimento` }, icone('lapis'), 'Registrar atendimento'),
     corpo: [
-      a?.quem === id && e('div', { class: 'salvo', role: 'status' }, icone('certo'), e('span', {}, a.texto), e('button', { type: 'button', on: { click: () => { desfaz(); mostrar(); } } }, 'Desfazer')),
       p.atencao && e('p', { class: 'alerta' }, icone('atencao'), e('span', {}, e('strong', {}, `${p.atencao[0]}.`), ` ${p.atencao[1]}`)),
       e('section', { class: 'cartao boca-toda' },
         e('div', { class: 'titulo' }, e('h2', {}, 'Odontograma'), legenda(),
@@ -57,13 +58,16 @@ export function telaFicha(id, mostrar) {
         detalheDoDente(id, p, vista.dente, mostrar)),
       e('div', { class: 'colunas' },
         e('div', { class: 'cartao' },
-          e('section', {}, e('div', { class: 'titulo' }, e('h2', {}, 'Plano de tratamento'), plano.length > 0 && e('span', {}, feitos ? `${feitos} de ${plano.length} feitos` : p.plano ?? `${plano.length} a fazer`)),
+          e('section', {}, e('div', { class: 'titulo' }, e('h2', {}, 'Plano de tratamento'), plano.length > 0 && e('span', {}, feitos ? `${feitos} de ${plano.length} feitos` : enviado ? `Enviado ${haDias(p.plano.enviado)}` : `${plano.length} a fazer`)),
             plano.map((t) => linha(e('span', { class: 'figura' }, desenho(t)), titulo(t), t.feito ? maiuscula(feitoEm(t)) : situacao(p, t), e('strong', { class: 'preco' }, reais(t.preco)))),
-            !plano.length && e('p', { class: 'vazio' }, 'Nenhum tratamento no plano.')),
-          p.retorno && e('section', {}, e('h2', {}, 'Retorno'), linha(null, `${p.retorno.motivo} em ${porExtenso(p.retorno.data)}`, 'Combinado no atendimento de hoje'))),
+            !plano.length && e('p', { class: 'vazio' }, 'Nenhum tratamento no plano.'),
+            e('div', { class: 'botoes ver' }, e('a', { class: 'botao texto', href: plano.length ? `#plano/${id}` : `#plano/${id}/novo` }, plano.length ? 'Ver o plano' : 'Fazer um plano'),
+              porMarcar(p).length > 0 && e('button', { type: 'button', class: 'botao texto', id: 'marcar', on: { click: () => painelMarcar({ quem: id }, mostrar) } }, 'Marcar horário'))),
+          volta && e('section', {}, e('h2', {}, 'Retorno'), linha(null, `${volta.motivo} em ${porExtenso(volta.data)}`, volta.combinado ? `Combinado no atendimento de ${quando(volta.combinado)}` : volta.data <= hoje ? `Passou ${haDias(volta.data)}` : maiuscula(haDias(volta.data)), e('button', { type: 'button', class: 'botao texto', id: 'marcar-retorno', 'aria-label': `Marcar ${volta.motivo.toLowerCase()}`, on: { click: () => painelMarcar({ rid: volta.id }, mostrar) } }, 'Marcar')))),
         e('section', { class: 'cartao' }, e('h2', {}, 'Atendimentos'),
           p.atendimentos.map((x) => e('article', { class: 'atendimento' }, e('strong', {}, completa(x.data)), e('p', {}, x.texto))),
-          !p.atendimentos.length && e('p', { class: 'vazio' }, 'Primeira consulta. O que você registrar aparece aqui.'))),
+          !p.atendimentos.length && e('p', { class: 'vazio' }, 'Primeira consulta. O que você registrar aparece aqui.'),
+          e('p', { class: 'botoes ver' }, e('button', { type: 'button', class: 'botao texto', id: 'documento', on: { click: () => novoDocumento(id) } }, 'Escrever um documento')))),
     ],
   };
 }

@@ -26,6 +26,7 @@ const tracos = {
   canalUnico: 'M20 14V49',
   extracao: 'M7 8L33 64M33 8L7 64',
   selante: 'M13 55q3.5-4 7 0t7 0',
+  implante: 'M20 10V40M14 16h12M13.5 22h13M13 28h14M13 34h14',
 };
 
 const lados = {
@@ -88,8 +89,8 @@ export function dente(n, marcas = []) {
     g.append(caminho(raiz, 'ausente'), caminho(coroa, 'ausente'));
     return svg;
   }
-  const pintada = tem('coroa') ?? tem('limpeza');
-  g.append(caminho(raiz, 'raiz'), caminho(coroa, pintada ? `${pintada.tipo} ${estado(pintada)}` : 'coroa-sa'));
+  const implante = tem('implante'), pintada = tem('coroa') ?? tem('limpeza') ?? (implante && { ...implante, tipo: 'coroa' });
+  g.append(implante ? caminho(tracos.implante, `implante ${estado(implante)}`) : caminho(raiz, 'raiz'), caminho(coroa, pintada ? `${pintada.tipo} ${estado(pintada)}` : 'coroa-sa'));
   for (const m of marcas) {
     if (m.tipo === 'restauracao') g.append(no('circle', { cx: 20, cy: 54, r: 5.5, class: `restauracao ${estado(m)}` }));
     if (m.tipo === 'canal') g.append(caminho(forma(n) === 'molar' ? tracos.canal : tracos.canalUnico, `canal ${estado(m)}`));

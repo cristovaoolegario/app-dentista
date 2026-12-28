@@ -1,6 +1,13 @@
 // Nomes e frases dos tratamentos.
 import { quando } from './datas.js';
 
+// Preço de tabela e tempo de cadeira, em minutos.
+export const tabela = {
+  limpeza: { preco: 180, min: 60 }, restauracao: { preco: 260, min: 60 }, canal: { preco: 980, min: 90, sessoes: 2 },
+  coroa: { preco: 1450, min: 120 }, extracao: { preco: 420, min: 90 }, implante: { preco: 4200, min: 120 },
+  selante: { preco: 90, min: 45 }, protese: { preco: 1800, min: 120 },
+};
+
 export const tipos = {
   restauracao: { nome: 'restauração', plural: 'restaurações', fim: 'a' },
   canal: { nome: 'canal', plural: 'canais', fim: 'o' },
@@ -8,14 +15,16 @@ export const tipos = {
   extracao: { nome: 'extração', plural: 'extrações', fim: 'a' },
   selante: { nome: 'selante', plural: 'selantes', fim: 'o' },
   limpeza: { nome: 'limpeza', plural: 'limpezas', fim: 'a' },
+  implante: { nome: 'implante', plural: 'implantes', fim: 'o' },
+  protese: { nome: 'prótese', plural: 'próteses', fim: 'a' },
 };
-export const comDente = ['restauracao', 'canal', 'coroa', 'extracao', 'selante'];
+export const comDente = ['restauracao', 'canal', 'coroa', 'extracao', 'implante', 'selante'];
 export const comMaterial = ['restauracao', 'coroa'];
 export const nomesDasFaces = ['oclusal', 'mesial', 'distal', 'vestibular', 'lingual'];
 
 export const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const lista = (itens) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`);
-export const titulo = (t) => maiuscula(tipos[t.tipo].nome) + (t.dente ? ` do ${t.dente}` : '');
+export const titulo = (t) => t.nome ?? maiuscula(tipos[t.tipo].nome) + (t.dente ? ` do ${t.dente}` : '');
 export const feitoEm = (t) => `feit${tipos[t.tipo].fim}${t.feito === 'antes' ? '' : ` ${quando(t.feito)}`}`;
 export const comecado = (t) => !t.feito && t.sessoes?.feitas > 0;
 

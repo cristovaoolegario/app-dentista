@@ -1,19 +1,21 @@
 // Lista de pacientes, com procura por nome ou telefone.
-import { consulta, pacientes, pendentes } from './dados.js';
-import { porExtenso, quando } from './datas.js';
+import { consulta, naFase, pacientes, porMarcar, proximaDe, retornoDe } from './dados.js';
+import { curta, haDias, hoje, hora, porExtenso, quando, somaDias } from './datas.js';
 import { e, icone } from './dom.js';
 import { titulo } from './tratamentos.js';
 
 // O que vem a seguir para esta pessoa: [em destaque, resto].
 function proximo(p) {
   const c = consulta(p.id);
-  if (c && !c.atendido) return [`Hoje, ${c.hora}`, c.oque];
-  if (c && !c.registrado) return [`Atendid${p.fim} hoje`, 'Falta registrar'];
-  const t = pendentes(p)[0];
-  if (p.proximo && !p.retorno) return p.proximo;
-  if (t) return [t.situacao ?? `${titulo(t)} por marcar`];
-  if (p.retorno) return [`Volta em ${porExtenso(p.retorno.data)}`];
-  return [];
+  if (c && !c.atendido && c.situacao !== 'faltou') return [`Hoje, ${hora(c.inicio)}`, c.oque];
+  if (c?.atendido && !c.registrado) return [`Atendid${p.fim} hoje`, 'Falta registrar'];
+  const marcada = proximaDe(p.id), r = retornoDe(p.id), [t] = porMarcar(p);
+  if (marcada) return [`${curta(marcada.data)}, ${hora(marcada.inicio)}`, marcada.oque];
+  if (naFase(p, 'enviado').length) return ['Orçamento sem resposta'];
+  if (r?.data <= hoje) return [`${r.motivo} ${r.porque ? r.porque.toLowerCase() : 'passou'} ${haDias(r.data)}`];
+  if (r?.data <= somaDias(hoje, 30)) return [`Volta em ${porExtenso(r.data)}`];
+  if (t) return [`${titulo(t)} por marcar`];
+  return r ? [`Volta em ${porExtenso(r.data)}`] : [];
 }
 
 const simples = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
