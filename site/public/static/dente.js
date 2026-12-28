@@ -25,6 +25,7 @@ const tracos = {
   canal: 'M12 15C12.5 28 14 38 17 49M28 15C27.5 28 26 38 23 49',
   canalUnico: 'M20 14V49',
   extracao: 'M7 8L33 64M33 8L7 64',
+  selante: 'M13 55q3.5-4 7 0t7 0',
 };
 
 const lados = {
@@ -36,10 +37,19 @@ const lados = {
 };
 
 const quadrante = (n) => ((Math.floor(n / 10) - 1) % 4) + 1;
-const deLeite = (n) => n > 50;
+export const deLeite = (n) => n > 50;
 export const inferior = (n) => quadrante(n) > 2;
 // O odontograma vê-se de frente: a direita do paciente fica à esquerda da tela.
 export const direitaDoPaciente = (n) => quadrante(n) === 1 || quadrante(n) === 4;
+
+export const existe = (n) => Number.isInteger(n) && n > 10 && n < 90 && n % 10 > 0 && n % 10 <= (deLeite(n) ? 5 : 8);
+
+const nomes = ['incisivo central', 'incisivo lateral', 'canino', 'primeiro pré-molar', 'segundo pré-molar', 'primeiro molar', 'segundo molar', 'terceiro molar'];
+
+export function nome(n) {
+  const d = n % 10, base = deLeite(n) && d > 3 ? nomes[d + 1] : nomes[d - 1];
+  return `${base} ${inferior(n) ? 'inferior' : 'superior'} ${direitaDoPaciente(n) ? 'direito' : 'esquerdo'}${deLeite(n) ? ' de leite' : ''}`;
+}
 
 function forma(n) {
   const d = n % 10;
@@ -74,7 +84,7 @@ export function dente(n, marcas = []) {
   const tem = (tipo) => marcas.find((m) => m.tipo === tipo);
   const { raiz, coroa } = formas[forma(n)];
   svg.append(g);
-  if (tem('ausente')) {
+  if (tem('ausente') || tem('extracao')?.feito) {
     g.append(caminho(raiz, 'ausente'), caminho(coroa, 'ausente'));
     return svg;
   }
@@ -84,6 +94,7 @@ export function dente(n, marcas = []) {
     if (m.tipo === 'restauracao') g.append(no('circle', { cx: 20, cy: 54, r: 5.5, class: `restauracao ${estado(m)}` }));
     if (m.tipo === 'canal') g.append(caminho(forma(n) === 'molar' ? tracos.canal : tracos.canalUnico, `canal ${estado(m)}`));
     if (m.tipo === 'extracao') g.append(caminho(tracos.extracao, `extracao ${estado(m)}`));
+    if (m.tipo === 'selante') g.append(caminho(tracos.selante, `selante ${estado(m)}`));
   }
   return svg;
 }

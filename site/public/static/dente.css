@@ -10,6 +10,7 @@
 .dente .feito { fill: #1f4fb0; stroke: #1f4fb0; }
 .dente .limpeza { fill: #fff; stroke-width: 2.6; }
 .dente .canal { fill: none; stroke-width: 3; stroke-linecap: round; }
+.dente .selante { fill: none; stroke-width: 2.6; stroke-linecap: round; }
 .dente .extracao { fill: none; stroke-width: 2.8; stroke-linecap: round; }
 .faces .face { fill: #fff; stroke: #a894a3; stroke-width: 1; }
 .faces .fazer { fill: #fbdcd5; stroke: #c2301c; stroke-width: 2; }
