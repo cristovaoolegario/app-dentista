@@ -1,0 +1,36 @@
+{{template "cabeca-html" "Pacientes"}}
+<body>
+{{template "lateral" .}}
+<div id="tela">
+<header class="cabeca"><div class="nome"><h1>Pacientes</h1>
+<p>{{if eq .Total 0}}Nenhuma ficha{{else if .Recent}}As últimas fichas que você abriu{{else if eq .Total 1}}1 ficha{{else}}{{.Total}} fichas{{end}}</p></div>
+{{if .Total}}<a class="botao principal" href="/pacientes/nova">Nova ficha</a>{{end}}</header>
+<main>
+{{if eq .Total 0}}<section class="cartao sem-fichas">
+<img src="/static/dentes.svg" width="420" height="117" alt="">
+<h2>Nenhuma ficha ainda</h2>
+<p>Comece por quem vem amanhã. Só o nome e o WhatsApp já bastam, e o resto você completa durante a consulta.</p>
+<p><a class="botao principal" href="/pacientes/nova">Nova ficha</a></p>
+</section>
+{{else}}<form action="/pacientes" class="procura" role="search">
+<label class="campo" for="procura">Procurar por nome ou telefone</label>
+<div class="com-botao"><input id="procura" name="procura" type="search" value="{{.Query}}" maxlength="120" autocomplete="off"><button class="botao">Procurar</button></div>
+</form>
+<section class="cartao tabela">
+{{if .Rows}}<table class="pacientes">
+<thead><tr><th scope="col">Paciente</th><th scope="col">Atenção</th><th scope="col">WhatsApp</th><td class="segue"></td></tr></thead>
+<tbody>
+{{range .Rows}}<tr><td><a href="/pacientes/{{.ID}}">{{.Name}}</a><span>{{.Age}}{{if and .Age .Guardian}}, {{end}}{{.Guardian}}</span></td>
+<td>{{if .Tag}}<span class="etiqueta so-pc">{{.Tag}}</span><span class="etiqueta so-celular">{{.ShortTag}}</span>{{end}}</td>
+<td>{{.Phone}}</td>
+<td class="segue"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></td></tr>
+{{end}}</tbody>
+</table>
+{{else}}<p class="vazio" role="status">Ninguém com esse nome ou telefone.</p>{{end}}
+</section>
+{{if .Recent}}<p><a class="botao" href="/pacientes?todas">Ver as {{.Total}} fichas</a></p>
+{{else if .Query}}<p><a class="botao" href="/pacientes">Limpar a busca</a></p>{{end}}{{end}}
+</main>
+</div>
+</body>
+</html>

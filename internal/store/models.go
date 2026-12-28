@@ -29,6 +29,34 @@ type Member struct {
 	ClinicID pgtype.UUID
 }
 
+type Patient struct {
+	ID         pgtype.UUID
+	ClinicID   pgtype.UUID
+	Name       string
+	SocialName string
+	Phone      string
+	Birth      pgtype.Date
+	Insured    bool
+	Guardian   string
+	Kinship    string
+	Allergies  string
+	Medicines  string
+	Conditions []string
+	Notes      string
+	HealthOn   pgtype.Date
+	Details    []byte
+	CreatedAt  pgtype.Timestamptz
+}
+
+type PatientLog struct {
+	ID        int64
+	PatientID pgtype.UUID
+	UserID    pgtype.UUID
+	At        pgtype.Timestamptz
+	Kind      string
+	Before    []byte
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    pgtype.UUID

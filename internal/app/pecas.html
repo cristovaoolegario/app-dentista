@@ -20,6 +20,23 @@
 {{define "menu" -}}
 <nav id="menu" aria-label="Menu">
 <a href="/hoje"{{if eq . "hoje"}} aria-current="page"{{end}}><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Hoje</span></a>
+<a href="/pacientes"{{if eq . "pacientes"}} aria-current="page"{{end}}><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 5a3.500 3.500 0 0 1 0 6.600M18 14.600c2.100.8 3.500 2.700 3.500 5.400"/></svg><span>Pacientes</span></a>
 <a href="/ajustes"{{if eq . "ajustes"}} aria-current="page"{{end}}><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Ajustes</span></a>
 </nav>
+{{- end}}
+
+{{define "lateral" -}}
+<div class="lateral">
+<p class="consultorio"><strong>{{.Person}}</strong><br>{{.Clinic}}</p>
+{{template "menu" "pacientes"}}
+</div>
+{{- end}}
+
+{{define "seta"}}<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{end}}
+
+{{define "campo" -}}
+<div class="campo-inteiro"><label class="campo" for="{{.ID}}">{{.Label}}</label>
+<input id="{{.ID}}" name="{{.ID}}" value="{{.Value}}" maxlength="{{.Max}}"{{if eq .Kind "tel" "email"}} type="{{.Kind}}"{{else if eq .Kind "numero"}} inputmode="numeric"{{end}}{{if .Required}} required{{end}}{{if .Error}} aria-invalid="true"{{end}}{{if or .Error .Hint}} aria-describedby="{{if .Error}}{{.ID}}-erro{{end}}{{if .Hint}} {{.ID}}-dica{{end}}"{{end}}>
+{{with .Error}}<p class="erro" id="{{$.ID}}-erro">{{.}}</p>{{end}}
+{{with .Hint}}<p class="dica" id="{{$.ID}}-dica">{{.}}</p>{{end}}</div>
 {{- end}}
