@@ -39,3 +39,72 @@ strong { font-weight: 600; }
   .formulario { padding: 16px; }
 }
 .nome p { overflow-wrap: anywhere; }
+
+/* Pacientes */
+.sem-fichas { max-width: 640px; padding: 24px; }
+.sem-fichas img { display: block; width: 100%; max-width: 420px; height: auto; }
+.sem-fichas h2 { margin: 24px 0 6px; font-size: 22px; }
+.sem-fichas p { max-width: 48ch; margin-bottom: 20px; }
+.com-botao { display: flex; gap: 8px; margin-top: 6px; }
+.com-botao input { flex: 1; width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; }
+.com-botao .botao { min-height: 48px; }
+.tabela { overflow-wrap: anywhere; }
+.pacientes td a { display: inline-block; padding: 2px 0; }
+.pacientes th:nth-child(1) { width: 45%; }
+.pacientes th:nth-child(3) { width: 200px; }
+
+/* Ficha */
+.dados { margin: 4px 0 0; }
+.dados > div { padding: 12px 0; overflow-wrap: anywhere; }
+.dados > div + div { border-top: 1px solid var(--linha); }
+.dados dt { color: var(--fraco); font-size: 14px; }
+.dados dd { margin: 0; white-space: pre-line; }
+
+/* Nova ficha e editar: dois cartões; na nova, no computador, um só com a ajuda ao lado */
+.da-ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.da-ficha > .mais, .da-ficha > .salvar { grid-column: 1 / -1; }
+.da-ficha .formulario { grid-template-columns: minmax(0, 1fr); padding: 20px 24px; }
+.formulario select, .mais input { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; }
+.formulario input[type=radio] { width: 20px; min-height: 0; margin: 0; }
+.formulario select[aria-invalid], .formulario textarea[aria-invalid], .mais input[aria-invalid] { border-color: #a5230f; box-shadow: inset 0 0 0 1px #a5230f; }
+.da-ficha textarea { min-height: 96px; }
+.responsavel { padding: 16px; border-radius: 8px; background: var(--rosa); }
+.responsavel legend { float: left; width: 100%; margin-bottom: 12px; font-weight: 700; }
+.responsavel .campo-inteiro { clear: both; }
+.responsavel .lado-a-lado { margin-top: 16px; }
+.responsavel .dica { color: #5a4555; }
+.mais summary { display: flex; align-items: center; min-height: 44px; margin: -4px 0 8px; cursor: pointer; }
+.mais summary::before { content: ""; flex: none; width: 9px; height: 9px; margin: 0 16px 0 4px; border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.mais[open] summary::before { transform: rotate(45deg); }
+.mais summary::-webkit-details-marker { display: none; }
+.mais summary strong { display: block; font-size: 18px; font-weight: 700; }
+.mais summary small { display: block; color: var(--fraco); font-size: 14px; }
+.mais fieldset { margin: 12px 0 24px; }
+.mais legend { margin-bottom: 12px; font-weight: 700; }
+.mais label { font-weight: 500; }
+.mais .lado-a-lado { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.mais .lado-a-lado > :has(#address) { grid-column: 1 / -1; }
+.mais .dica, .mais .erro { margin-top: 6px; }
+.com-ajuda { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.ajuda { display: grid; gap: 10px; padding: 4px 8px; }
+.ajuda h2:not(:first-child) { margin-top: 14px; }
+
+@media (min-width: 861px) {
+  .nova { display: block; padding: 0 0 24px; border-radius: 12px; background: #fff; }
+  .nova section + section { padding-top: 0; }
+  .nova section + section h2 { padding-top: 20px; border-top: 1px solid var(--contorno); }
+  .nova .salvar { margin: 4px 24px 0; }
+}
+@media (max-width: 1100px) {
+  .da-ficha, .com-ajuda { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .da-ficha { gap: 12px; }
+  .mais .lado-a-lado { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .da-ficha .formulario { padding: 16px; }
+  .sem-fichas { max-width: none; padding: 24px 20px; }
+  .procura { max-width: none; }
+  .pacientes td:nth-child(1) span { display: block; }
+  .pacientes td.segue { grid-area: 1 / 3 / 3; }
+  .mais .lado-a-lado > :has(#social_name, #email, #emergency, #emergency_phone, #referral, #previous) { grid-column: 1 / -1; }
+}

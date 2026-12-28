@@ -6,15 +6,23 @@
 </div>
 <div id="tela">
 <header class="cabeca"><div class="nome"><h1>{{.Greeting}}</h1>
-<p>{{.Date}}<span class="so-pc">. Nenhum paciente ainda.</span></p></div></header>
+<p>{{.Date}}{{if .NoPatients}}<span class="so-pc">. Nenhum paciente ainda.</span>{{end}}</p></div></header>
 <main class="media">
-{{if .NoCRO}}<section class="cartao">
+{{if or .NoCRO .NoPatients}}<section class="cartao">
 <h2>Para começar</h2>
-<div class="linha"><svg class="icone berinjela" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+{{if .NoPatients}}<div class="linha"><svg class="icone berinjela" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 5a3.500 3.500 0 0 1 0 6.600M18 14.600c2.100.8 3.500 2.700 3.500 5.400"/></svg>
+<div class="oque"><strong>Criar a primeira ficha</strong><span>Só nome e WhatsApp já bastam</span></div>
+<a class="botao principal" href="/pacientes/nova">Criar</a></div>
+{{end}}{{if .NoCRO}}<div class="linha"><svg class="icone berinjela" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
 <div class="oque"><strong>Escrever o seu CRO</strong><span>Sem ele, atestado e recibo não são impressos</span></div>
 <a class="botao" href="/ajustes#cro">Escrever</a></div>
+{{end}}</section>{{end}}
+{{if not .NoPatients}}<section class="cartao">
+<div class="linha"><svg class="icone berinjela" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 5a3.500 3.500 0 0 1 0 6.600M18 14.600c2.100.8 3.500 2.700 3.500 5.400"/></svg>
+<div class="oque"><strong>Chegou alguém novo?</strong><span>Só nome e WhatsApp já bastam</span></div>
+<a class="botao" href="/pacientes/nova">Nova ficha</a></div>
 </section>{{end}}
-<p class="fraco">As fichas dos pacientes são a próxima parte do app e ainda não estão prontas.</p>
+<p class="fraco">A agenda ainda não está pronta. Quando estiver, o seu dia aparece aqui.</p>
 </main>
 </div>
 </body>

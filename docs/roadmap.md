@@ -11,7 +11,7 @@ Atualizado em 28/12/2026.
 | | |
 | --- | --- |
 | Fase | Demonstração completa e no ar; produto começado, ainda só no computador de quem programa |
-| A seguir | [Fichas](#fichas), guardadas de verdade; em paralelo, [validar com dentistas](#validação) |
+| A seguir | O odontograma e os atendimentos dentro da [ficha](#fichas), guardados de verdade; em paralelo, [validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
 | O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
@@ -19,7 +19,7 @@ Atualizado em 28/12/2026.
 
 1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
 2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
-3. **Fichas:** criar, editar e procurar pacientes; imagens depois.
+3. **Fichas:** odontograma, atendimentos e questionário de saúde; imagens depois.
 4. **O que a demonstração já mostra**, agora guardado de verdade.
 5. **O resto da base do produto.**
 6. **Ajustes, tabela de preços e quem usa.**
@@ -45,11 +45,23 @@ Atualizado em 28/12/2026.
 
 ### Fichas
 
-- [ ] Nova ficha, só com nome e WhatsApp obrigatórios, e a opção de já marcar horário
-- [ ] Editar dados, saúde e forma de pagamento
-- [ ] Criança: responsável, parentesco e como ela é no consultório
+O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [prontuario.md](prontuario.md).
+
+- [x] Nova ficha, só com nome e WhatsApp obrigatórios ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [x] Procurar por nome, responsável ou telefone, e abrir a lista nas últimas fichas vistas ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [x] Editar dados, saúde e forma de pagamento ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [x] Dados opcionais que o CFO recomenda: documentos, endereço, convênio, emergência e tratamento anterior ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [x] Criança: responsável, parentesco e como ela é no consultório ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [x] Primeiro dia e lista de pacientes ainda vazios ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [ ] Já marcar horário ao criar a ficha, quando houver agenda
+- [ ] Odontograma: um de como o paciente chegou e outro do que foi feito, como o CFO recomenda
+- [ ] Atendimentos, com data, dente e intercorrências
+- [ ] Questionário de saúde do CFO, inteiro ou só com o que muda o atendimento, e a data em que foi conferido com o paciente
+- [ ] Assinatura do paciente ou do responsável no questionário de saúde, no plano e no atendimento
+- [ ] Responsável de adulto que não responde por si, e os outros dados do responsável
+- [ ] Avisar quando já existe uma ficha com o mesmo nome ou telefone
 - [ ] Radiografias e fotos, com nome, dente e anotação
-- [ ] Primeiro dia e lista de pacientes ainda vazios
+- [ ] Cópia da ficha para o paciente que pedir
 
 ### Ajustes
 
@@ -83,13 +95,16 @@ Atualizado em 28/12/2026.
 - [ ] Fuso de cada consultório; por enquanto, todos usam a hora de Brasília
 - [ ] Aviso de que não salvou, sem perder o texto
 - [ ] Sem internet: ler o que está na tela, sem poder salvar
-- [ ] Registro de quem viu e mudou cada ficha
+- [x] Registro de quem abriu e mudou cada ficha, com o que havia antes ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [ ] Tela para ver esse registro e recuperar o que havia antes
+- [ ] Duas pessoas mudando a mesma ficha ao mesmo tempo: avisar, em vez de ficar a última
 - [ ] Backup, e teste de recuperar o backup
 
 ### Pôr no ar
 
 - [ ] Servidor, domínio e e-mail
 - [ ] Revisão jurídica: LGPD, guarda do prontuário e regras do CFO para documentos
+- [ ] Decidir sobre a assinatura digital ICP-Brasil e o nível NGS2, sem os quais o papel assinado continua necessário
 - [ ] Experimentar em celulares de verdade e com leitor de tela
 - [ ] Piloto com um consultório
 

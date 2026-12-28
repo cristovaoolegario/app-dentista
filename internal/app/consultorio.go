@@ -197,6 +197,7 @@ type todayView struct {
 	Greeting, Date string
 	Person, Clinic string
 	NoCRO          bool
+	NoPatients     bool
 }
 
 func today(r *http.Request, q *store.Queries) (reply, error) {
@@ -207,8 +208,13 @@ func today(r *http.Request, q *store.Queries) (reply, error) {
 	if clinic.Name == "" {
 		return redirect(r, "/primeiro-acesso"), nil
 	}
+	count, err := q.CountPatients(r.Context())
+	if err != nil {
+		return nil, err
+	}
 	greeting, date := greet(time.Now(), me.Name)
-	return page(http.StatusOK, "hoje.html", todayView{Greeting: greeting, Date: date, Person: me.Name, Clinic: clinic.Name, NoCRO: me.Cro == ""}), nil
+	return page(http.StatusOK, "hoje.html", todayView{Greeting: greeting, Date: date, Person: me.Name, Clinic: clinic.Name,
+		NoCRO: me.Cro == "", NoPatients: count == 0}), nil
 }
 
 // Por enquanto, todos os consultórios usam a hora de Brasília.

@@ -1,0 +1,77 @@
+{{template "cabeca-html" (or (and .New "Nova ficha") (print "Dados de " .Title))}}
+<body data-acoes="true">
+{{template "lateral" .}}
+<div id="tela">
+<header class="cabeca">
+<a class="voltar" href="/pacientes{{if not .New}}/{{.ID}}{{end}}" aria-label="Voltar para {{if .New}}Pacientes{{else}}{{.Title}}{{end}}">{{template "seta"}}<span class="so-pc">{{if .New}}Pacientes{{else}}{{.Title}}{{end}}</span></a>
+<div class="nome"><h1>{{if .New}}Nova ficha{{else}}Dados de {{.Title}}{{end}}</h1>
+<p>{{if .New}}Só nome e WhatsApp são obrigatórios{{else}}{{.Sub}}{{end}}</p></div>
+</header>
+<main>
+{{if .Errors}}<p class="alerta" role="alert">Nada foi salvo ainda. Confira o que está marcado abaixo.</p>{{end}}
+<div{{if .New}} class="com-ajuda"{{end}}>
+<form method="post" action="/pacientes{{if not .New}}/{{.ID}}{{end}}" class="da-ficha{{if .New}} nova{{end}}" autocomplete="off" novalidate>
+{{if .New}}<input type="hidden" name="id" value="{{.ID}}">{{end}}
+<section class="cartao formulario">
+<h2>Quem é</h2>
+{{template "campo" (.Field "name" "Nome completo" "" "")}}
+{{if .Guarded}}{{template "nascimento" .}}
+<fieldset class="responsavel"><legend>Responsável</legend>
+{{template "campo" (.Field "guardian" "Nome" "" "É quem recebe as mensagens e assina os termos.")}}
+<div class="lado-a-lado">
+<div><label class="campo" for="kinship">Parentesco</label>
+<select id="kinship" name="kinship"{{if .Errors.kinship}} aria-invalid="true" aria-describedby="kinship-erro"{{end}}>
+{{$k := .Values.kinship}}<option value="">Escolha</option>
+<option value="mae"{{if eq $k "mae"}} selected{{end}}>Mãe</option>
+<option value="pai"{{if eq $k "pai"}} selected{{end}}>Pai</option>
+<option value="avos"{{if eq $k "avos"}} selected{{end}}>Avó ou avô</option>
+<option value="outro"{{if eq $k "outro"}} selected{{end}}>Outro</option>
+</select>
+{{with .Errors.kinship}}<p class="erro" id="kinship-erro">{{.}}</p>{{end}}</div>
+{{template "campo" (.Field "phone" "WhatsApp" "tel" "")}}
+</div>
+</fieldset>
+{{else}}<div class="lado-a-lado">
+{{template "campo" (.Field "phone" "WhatsApp" "tel" "")}}
+{{template "nascimento" .}}
+</div>
+{{end}}<fieldset><legend>Pagamento</legend>
+<div class="opcoes">
+<label class="opcao"><input type="radio" name="payment" value="particular"{{if ne .Values.payment "convenio"}} checked{{end}}>Particular</label>
+<label class="opcao"><input type="radio" name="payment" value="convenio"{{if eq .Values.payment "convenio"}} checked{{end}}>Convênio</label>
+</div></fieldset>
+</section>
+<section class="cartao formulario">
+<h2>Saúde</h2>
+{{template "campo" (.Field "allergies" "Alergias" "" (or (and .New "Deixe em branco se não tiver.") "Aparece em destaque na ficha e na lista. Deixe em branco se não tiver."))}}
+{{template "campo" (.Field "medicines" "Remédios de todo dia" "" "")}}
+<fieldset><legend>Condições</legend>
+<div class="opcoes">
+{{range .Choices}}<label class="opcao"><input type="checkbox" name="condition" value="{{.Key}}"{{if .Checked}} checked{{end}}>{{.Name}}</label>
+{{end}}</div></fieldset>
+{{if not .New}}<div><label class="campo" for="notes">{{if .Minor}}Como é no consultório{{else}}Outras observações{{end}}</label>
+<textarea id="notes" name="notes" maxlength="2000"{{if .Errors.notes}} aria-invalid="true" aria-describedby="notes-erro"{{end}}>{{.Values.notes}}</textarea>
+{{with .Errors.notes}}<p class="erro" id="notes-erro">{{.}}</p>{{end}}</div>{{end}}
+</section>
+{{if not .New}}<details class="cartao mais"{{if .DetailsOpen}} open{{end}}>
+<summary><span><strong>Mais dados para o prontuário</strong><small>São os que o Conselho Federal de Odontologia recomenda. Todos opcionais.</small></span></summary>
+{{range .Details}}<fieldset><legend>{{.Title}}</legend>
+<div class="lado-a-lado">
+{{range .Fields}}{{template "campo" .}}
+{{end}}</div></fieldset>
+{{end}}</details>{{end}}
+<div class="salvar"><button class="botao principal">{{if .New}}Criar a ficha{{else}}Salvar{{end}}</button>{{if not .New}}<a class="botao texto so-pc" href="/pacientes/{{.ID}}">Cancelar</a>{{end}}</div>
+</form>
+{{if .New}}<aside class="ajuda so-pc">
+<h2>Como o aviso aparece</h2>
+<p class="alerta"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.300v.2"/></svg><strong>Alergia a látex.</strong></p>
+<p class="fraco">Fica no topo da ficha e na lista de pacientes.</p>
+<h2>Se for menor de idade</h2>
+<p class="fraco">Pela data de nascimento, a ficha pede o nome do responsável, e o WhatsApp passa a ser o dele.</p>
+</aside>{{end}}
+</div>
+</main>
+</div>
+</body>
+</html>
+{{define "nascimento"}}{{template "campo" (.Field "birth" "Data de nascimento" "numero" (or (and .Minor .Age (print "Tem " .Age ".")) ""))}}{{end}}

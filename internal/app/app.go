@@ -52,6 +52,12 @@ func New(pool *pgxpool.Pool, cfg Config, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /hoje", s.user(today))
 	mux.HandleFunc("GET /ajustes", s.user(settings))
 	mux.HandleFunc("POST /consultorio", s.user(saveClinic))
+	mux.HandleFunc("GET /pacientes", s.user(inClinic(patients)))
+	mux.HandleFunc("POST /pacientes", s.user(inClinic(createPatient)))
+	mux.HandleFunc("GET /pacientes/nova", s.user(inClinic(newPatient)))
+	mux.HandleFunc("GET /pacientes/{id}", s.user(inClinic(patient)))
+	mux.HandleFunc("POST /pacientes/{id}", s.user(inClinic(updatePatient)))
+	mux.HandleFunc("GET /pacientes/{id}/editar", s.user(inClinic(editPatient)))
 
 	// Recusa escritas vindas de outros sites (CSRF).
 	return s.logged(headers(http.NewCrossOriginProtection().Handler(mux)))

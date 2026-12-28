@@ -1,0 +1,23 @@
+{{template "cabeca-html" .Name}}
+<body data-acoes="true">
+{{template "lateral" .}}
+<div id="tela">
+<header class="cabeca">
+<a class="voltar" href="/pacientes" aria-label="Voltar para Pacientes">{{template "seta"}}<span class="so-pc">Pacientes</span></a>
+<div class="nome"><h1>{{.Name}}</h1><p>{{.Sub}}</p></div>
+<a class="botao" href="/pacientes/{{.ID}}/editar"><span class="so-celular">Editar</span><span class="so-pc">Editar dados</span></a>
+</header>
+<main>
+{{with .Saved}}<p class="salvo" role="status"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>{{.}}</span></p>{{end}}
+{{if .Alert}}<p class="alerta"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2.500 20h19zM12 10v4.500M12 17.300v.2"/></svg><span><strong>{{.Alert}}.</strong>{{range .AlertRest}} {{.}}.{{end}}</span></p>{{end}}
+<div class="colunas">
+<section class="cartao"><h2>Saúde</h2>
+<dl class="dados">{{range .Health}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl></section>
+<section class="cartao"><h2>Dados</h2>
+<dl class="dados">{{range .Data}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl></section>
+</div>
+<p class="fraco">O odontograma, o plano e os atendimentos são as próximas partes desta ficha.</p>
+</main>
+</div>
+</body>
+</html>
