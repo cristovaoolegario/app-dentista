@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 	"unicode/utf8"
@@ -35,6 +36,9 @@ func newVisit(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	}
 	if !ok {
 		return page(http.StatusNotFound, "semficha.html", f), nil
+	}
+	if day, err := time.Parse(time.DateOnly, r.URL.Query().Get("dia")); err == nil && !day.After(dateOf(time.Now()).Time) { // vem do horário na agenda
+		v.Day = formatDate(pgtype.Date{Time: day, Valid: true})
 	}
 	return page(http.StatusOK, "registrar.html", v), nil
 }
@@ -105,6 +109,13 @@ func createVisit(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	}
 	if !ok {
 		return nil, errors.New("uma das marcas mudou durante o pedido")
+	}
+	if err := q.LinkVisit(r.Context(), store.LinkVisitParams{PatientID: p.ID, VisitID: id, Day: day}); err != nil {
+		return nil, err
+	}
+	cleaned := slices.ContainsFunc(c.Teeth, func(t change) bool { return t.Kind == "limpeza" && t.State == "feito" })
+	if err := q.CloseVisited(r.Context(), store.CloseVisitedParams{PatientID: p.ID, Day: day, Cleaned: cleaned}); err != nil {
+		return nil, err
 	}
 	if c.Recall != nil {
 		if err := q.CreateRecall(r.Context(), store.CreateRecallParams{PatientID: p.ID, VisitID: id, Reason: c.Recall.Reason, Due: c.due}); err != nil {

@@ -3,12 +3,13 @@ export const dados = JSON.parse(document.getElementById('dados').textContent);
 
 const anotacoes = ['ausente', 'nasceu'];
 
-export function monta(marcas) {
+// `de` é a pessoa: diz se é criança e se ainda só tem dentes de leite.
+export function monta(marcas, pessoa = dados) {
   const de = (tipo) => marcas.filter((m) => m.tipo === tipo).map((m) => m.dente);
-  const nascidos = dados.crianca ? de('nasceu') : undefined;
+  const nascidos = pessoa.crianca ? de('nasceu') : undefined;
   return {
-    id: dados.id, nome: dados.nome, porNascer: dados.crianca, nascidos, ausentes: de('ausente'),
-    denticao: !dados.crianca ? 'adulto' : dados.soLeite && !nascidos.length ? 'leite' : 'mista',
+    id: pessoa.id, nome: pessoa.nome, porNascer: pessoa.crianca, nascidos, ausentes: de('ausente'),
+    denticao: !pessoa.crianca ? 'adulto' : pessoa.soLeite && !nascidos.length ? 'leite' : 'mista',
     tratamentos: marcas.filter((m) => !anotacoes.includes(m.tipo)),
   };
 }

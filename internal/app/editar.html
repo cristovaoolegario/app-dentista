@@ -1,6 +1,6 @@
 {{template "cabeca-html" (or (and .New "Nova ficha") (print "Dados de " .Title))}}
 <body data-acoes="true">
-{{template "lateral" .}}
+{{template "lateral" (.Menu "pacientes")}}
 <div id="tela">
 <header class="cabeca">
 <a class="voltar" href="/pacientes{{if not .New}}/{{.ID}}{{end}}" aria-label="Voltar para {{if .New}}Pacientes{{else}}{{.Title}}{{end}}">{{template "seta"}}<span class="so-pc">{{if .New}}Pacientes{{else}}{{.Title}}{{end}}</span></a>
@@ -11,7 +11,7 @@
 {{if .Errors}}<p class="alerta" role="alert">Nada foi salvo ainda. Confira o que está marcado abaixo.</p>{{end}}
 <div{{if .New}} class="com-ajuda"{{end}}>
 <form method="post" action="/pacientes{{if not .New}}/{{.ID}}{{end}}" class="da-ficha{{if .New}} nova{{end}}" autocomplete="off" novalidate>
-{{if .New}}<input type="hidden" name="id" value="{{.ID}}">{{end}}
+{{if .New}}<input type="hidden" name="id" value="{{.ID}}">{{if .Book}}<input type="hidden" name="marcar" value="1">{{end}}{{end}}
 <section class="cartao formulario">
 <h2>Quem é</h2>
 {{template "campo" (.Field "name" "Nome completo" "" "")}}

@@ -1,6 +1,6 @@
 {{template "cabeca-html" "Pacientes"}}
 <body>
-{{template "lateral" .}}
+{{template "lateral" (.Menu "pacientes")}}
 <div id="tela">
 <header class="cabeca"><div class="nome"><h1>Pacientes</h1>
 <p>{{if eq .Total 0}}Nenhuma ficha{{else if .Recent}}As últimas fichas que você abriu{{else if eq .Total 1}}1 ficha{{else}}{{.Total}} fichas{{end}}</p></div>

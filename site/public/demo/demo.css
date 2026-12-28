@@ -17,7 +17,7 @@ h1:focus { outline: 0; }
 .consultorio strong { color: #fff; font-size: 18px; }
 #menu { display: grid; gap: 4px; }
 #menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #fff; font-weight: 600; text-decoration: none; }
-#menu a:hover { background: #5f2a55; }
+@media (min-width: 861px) { #menu a:hover { background: #5f2a55; } }
 #menu a[aria-current] { background: #fff; color: var(--tinta); }
 .lateral :focus-visible { outline-color: var(--pessego); }
 #tela { max-width: 1440px; margin-left: 233px; padding: 32px; }
@@ -195,15 +195,16 @@ fieldset:not(.com-quadrado) > .opcoes { margin-top: 8px; }
 
 /* Agenda */
 .semana { padding: 0 24px 12px; }
-.dias, .grade { display: grid; grid-template-columns: 56px repeat(5, minmax(0, 1fr)); }
+.dias, .grade { display: grid; grid-template-columns: 56px repeat(var(--dias, 5), minmax(0, 1fr)); }
 .dias h2 { padding: 18px 8px 14px; font-size: 16px; }
 .dias h2[data-hoje=true] { color: var(--link); }
 .grade { border-top: 1px solid var(--linha); }
-.horas, .coluna { position: relative; height: 600px; }
+.horas, .coluna { position: relative; height: calc(var(--altura) * 1px); }
 .horas span { position: absolute; top: calc(var(--inicio) * 1px - 11px); right: 8px; color: var(--fraco); font-size: 14px; }
 .coluna { border-left: 1px solid var(--linha); background: repeating-linear-gradient(#fff 0 59px, var(--linha) 59px 60px); }
 .almoco, .ponteiro, .bloco { position: absolute; top: calc(var(--inicio) * 1px); inset-inline: 0; }
 .almoco { height: calc(var(--min) * 1px); padding: 6px 12px; background: var(--fundo); color: var(--fraco); font-size: 14px; }
+.coluna.fechado { background: var(--fundo); }
 .ponteiro { height: 2px; background: var(--link); }
 .bloco { inset-inline: 4px; height: calc(var(--min) * 1px - 3px); padding: 4px 8px; overflow: hidden; border: 0; border-radius: 6px; display: flex; flex-direction: column; align-items: flex-start; background: var(--rosa); font-size: 14px; line-height: 18px; text-align: left; cursor: pointer; }
 .bloco > span { display: block; flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

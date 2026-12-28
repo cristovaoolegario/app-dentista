@@ -54,19 +54,31 @@ func (q *Queries) Me(ctx context.Context) (MeRow, error) {
 }
 
 const myClinic = `-- name: MyClinic :one
-select name, phone, weekdays from clinics where id = cur_clinic()
+select name, phone, weekdays, opens, closes, lunch_from, lunch_to from clinics where id = cur_clinic()
 `
 
 type MyClinicRow struct {
-	Name     string
-	Phone    string
-	Weekdays []int32
+	Name      string
+	Phone     string
+	Weekdays  []int32
+	Opens     int16
+	Closes    int16
+	LunchFrom pgtype.Int2
+	LunchTo   pgtype.Int2
 }
 
 func (q *Queries) MyClinic(ctx context.Context) (MyClinicRow, error) {
 	row := q.db.QueryRow(ctx, myClinic)
 	var i MyClinicRow
-	err := row.Scan(&i.Name, &i.Phone, &i.Weekdays)
+	err := row.Scan(
+		&i.Name,
+		&i.Phone,
+		&i.Weekdays,
+		&i.Opens,
+		&i.Closes,
+		&i.LunchFrom,
+		&i.LunchTo,
+	)
 	return i, err
 }
 
@@ -87,15 +99,20 @@ func (q *Queries) RequestLink(ctx context.Context, arg RequestLinkParams) (bool,
 }
 
 const saveClinic = `-- name: SaveClinic :exec
-select save_clinic($1::text, $2::text, $3::text, $4::text, $5::int[])
+select save_clinic($1::text, $2::text, $3::text, $4::text, $5::int[],
+  $6::smallint, $7::smallint, $8::smallint, $9::smallint)
 `
 
 type SaveClinicParams struct {
-	Person   string
-	Cro      string
-	Name     string
-	Phone    string
-	Weekdays []int32
+	Person    string
+	Cro       string
+	Name      string
+	Phone     string
+	Weekdays  []int32
+	Opens     int16
+	Closes    int16
+	LunchFrom pgtype.Int2
+	LunchTo   pgtype.Int2
 }
 
 func (q *Queries) SaveClinic(ctx context.Context, arg SaveClinicParams) error {
@@ -105,6 +122,10 @@ func (q *Queries) SaveClinic(ctx context.Context, arg SaveClinicParams) error {
 		arg.Name,
 		arg.Phone,
 		arg.Weekdays,
+		arg.Opens,
+		arg.Closes,
+		arg.LunchFrom,
+		arg.LunchTo,
 	)
 	return err
 }

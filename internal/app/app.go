@@ -49,7 +49,7 @@ func New(pool *pgxpool.Pool, cfg Config, log *slog.Logger) http.Handler {
 	mux.HandleFunc("POST /auth/session", limit(s.login))
 	mux.HandleFunc("POST /auth/logout", s.logout)
 	mux.HandleFunc("GET /primeiro-acesso", s.user(firstAccess))
-	mux.HandleFunc("GET /hoje", s.user(today))
+	mux.HandleFunc("GET /hoje", s.user(inClinic(today)))
 	mux.HandleFunc("GET /ajustes", s.user(settings))
 	mux.HandleFunc("POST /consultorio", s.user(saveClinic))
 	mux.HandleFunc("GET /pacientes", s.user(inClinic(patients)))
@@ -64,6 +64,14 @@ func New(pool *pgxpool.Pool, cfg Config, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /pacientes/{id}/atendimentos/{visit}/corrigir", s.user(inClinic(correctVisit)))
 	mux.HandleFunc("POST /pacientes/{id}/atendimentos/{visit}/corrigir", s.user(inClinic(correctVisit)))
 	mux.HandleFunc("POST /pacientes/{id}/retornos/{recall}", s.user(inClinic(closeRecall)))
+
+	mux.HandleFunc("GET /agenda", s.user(inClinic(agenda)))
+	mux.HandleFunc("POST /agenda", s.user(inClinic(createAppointment)))
+	mux.HandleFunc("POST /agenda/{id}/mudar", s.user(inClinic(onAppointment(moveAppointment))))
+	mux.HandleFunc("POST /agenda/{id}/situacao", s.user(inClinic(onAppointment(situateAppointment))))
+	mux.HandleFunc("POST /agenda/{id}/desmarcar", s.user(inClinic(onAppointment(cancelAppointment))))
+	mux.HandleFunc("GET /retornos", s.user(inClinic(recalls)))
+	mux.HandleFunc("POST /retornos/{id}/chamou", s.user(inClinic(messaged)))
 
 	// Recusa escritas vindas de outros sites (CSRF).
 	return s.logged(headers(http.NewCrossOriginProtection().Handler(mux)))

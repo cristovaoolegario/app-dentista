@@ -1,6 +1,6 @@
 {{template "cabeca-html" (print "Atendimento de " .Chart.Name)}}
 <body data-acoes="true" data-hoje="{{.Today}}">
-{{template "lateral" .}}
+{{template "lateral" (.Menu "pacientes")}}
 <div id="tela">
 <header class="cabeca">
 <a class="voltar" href="/pacientes/{{.Chart.ID}}" aria-label="Voltar para {{.Chart.Name}}">{{template "seta"}}<span class="so-pc">{{.Chart.Name}}</span></a>

@@ -1,6 +1,6 @@
 // Datas como texto AAAA-MM-DD. A demonstração vive sempre no mesmo dia; no produto, a página diz qual é.
 export const hoje = document.body?.dataset.hoje ?? '2027-03-09';
-export const agora = 13 * 60 + 40; // as horas são minutos desde a meia-noite
+export const agora = Number(document.body?.dataset.agora ?? 13 * 60 + 40); // as horas são minutos desde a meia-noite
 
 const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export const mesesSemAcento = meses.map((m) => m.replace('ç', 'c'));
@@ -52,11 +52,13 @@ const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sáb
 const diaDaSemana = (d) => new Date(d).getUTCDay();
 export const nomeDoDia = (d) => dias[diaDaSemana(d)];
 
-// De segunda a sexta. No fim de semana, já mostra a semana que vem.
+// De segunda a sexta, ou a sábado se o consultório abrir. Nos dias seguintes, já mostra a semana que vem.
+const comSabado = document.body?.dataset.sabado !== undefined;
 export function semana(d) {
-  const n = diaDaSemana(d), segunda = somaDias(d, n === 6 ? 2 : 1 - n);
-  return [0, 1, 2, 3, 4].map((i) => somaDias(segunda, i));
+  const n = diaDaSemana(d), segunda = somaDias(d, n === 6 && !comSabado ? 2 : 1 - n);
+  return (comSabado ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]).map((i) => somaDias(segunda, i));
 }
+export const domingo = (d) => diaDaSemana(d) === 0;
 
 // "8 a 12 de março" ou "29 de março a 2 de abril"
 export function intervalo(a, b) {
@@ -76,4 +78,5 @@ export function daquiA(inicio) {
   return `em ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 }
 
-export const maiusculaDoMes = (d) => mes(d).charAt(0).toUpperCase() + mes(d).slice(1);
+export const maiusculo = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const maiusculaDoMes = (d) => maiusculo(mes(d));

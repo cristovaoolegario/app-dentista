@@ -29,6 +29,7 @@ func open(t *testing.T, width int) screen {
 	})
 	must(t, err)
 	t.Cleanup(func() { _ = ctx.Close() })
+	ctx.SetDefaultTimeout(8000)
 	p, err := ctx.NewPage()
 	must(t, err)
 	p.OnConsole(func(m pw.ConsoleMessage) {
@@ -78,8 +79,8 @@ func (s screen) looks(name string) {
 	got, err := s.p.Evaluate(`() => {
 		const largo = document.documentElement.scrollWidth <= innerWidth ? [] : ["a página passa da largura:",
 			...[...document.querySelectorAll("#tela *")].filter((e) => e.getBoundingClientRect().right > innerWidth).slice(0, 5).map((e) => e.outerHTML.slice(0, 80))];
-		// Com o dedo, 44; com o rato, 24. Nas listas do celular toca-se na linha toda.
-		const alvo = (e) => innerWidth <= 860 && e.closest("tr") || e, minimo = innerWidth <= 860 ? 44 : 24;
+		// Com o dedo, 44; com o rato, 24. Nas listas e no próximo paciente, no celular toca-se na linha toda.
+		const alvo = (e) => innerWidth <= 860 && (e.closest("tr") || (e.matches(".oque > a, .proximo a") && e.closest(".linha, .proximo, .registro"))) || e, minimo = innerWidth <= 860 ? 44 : 24;
 		const pequenos = [...document.querySelectorAll("button, a, input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, summary, .opcao")]
 			.filter((e) => e.checkVisibility() && alvo(e).getBoundingClientRect().height < minimo).map((e) => "baixo: " + e.outerHTML.slice(0, 80));
 		const semNome = [...document.querySelectorAll("input:not([type=hidden]), select, textarea")].filter((e) => !e.labels.length).map((e) => "sem nome: " + e.id);

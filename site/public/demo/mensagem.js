@@ -1,5 +1,5 @@
 // A mensagem pronta para o WhatsApp: a pessoa lê, muda o que quiser e só depois manda.
-import { livres, paciente } from './dados.js';
+import { livres, paciente, remetente } from './dados.js';
 import { hoje, hora, nomeDoDia, porExtenso, semana, somaDias } from './datas.js';
 import { emParcelas, reais } from './dinheiro.js';
 import { e, icone } from './dom.js';
@@ -7,9 +7,9 @@ import { caixinha, campo, painel } from './pecas.js';
 import { lista, maiuscula, tipos } from './tratamentos.js';
 
 const primeiro = (nome) => nome.split(' ')[0];
-const oi = (p) => `Oi, ${primeiro(p.responsavel?.[1] ?? p.nome)}! Aqui é do consultório da Dra. Lívia.`;
+const oi = (p) => `Oi, ${primeiro(p.responsavel?.[1] ?? p.nome)}! Aqui é do consultório ${remetente}.`;
 // "o seu horário", ou "o horário do Davi" quando quem lê é a mãe.
-const seu = (p, coisa, fim = 'o') => (p.responsavel ? `${fim} ${coisa} d${p.fim} ${primeiro(p.nome)}` : `${fim} ${fim === 'o' ? 'seu' : 'sua'} ${coisa}`);
+const seu = (p, coisa, fim = 'o') => (p.responsavel ? `${fim} ${coisa} d${p.fim ?? 'e'} ${primeiro(p.nome)}` : `${fim} ${fim === 'o' ? 'seu' : 'sua'} ${coisa}`);
 const quandoFica = (data, inicio) => `${data === hoje ? 'hoje' : `${nomeDoDia(data)}, ${porExtenso(data)}`}, às ${hora(inicio)}`;
 const minuscula = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -64,6 +64,6 @@ export function abreMensagem({ quem, titulo, texto, oferecer, nota, aoEnviar, ro
   return painel({
     titulo, sub: p.fone, verde: true, acao: [icone('conversa'), 'Abrir no WhatsApp'], extra: copiar,
     corpo: [campo(rotulo, area), typeof texto === 'function' && e('p', { class: 'dica' }, 'Vai só o texto. Exames e anotações da ficha não são enviados.'), precos, oferta, nota && e('p', { class: 'dica' }, nota)],
-    aoUsar: () => aoEnviar(),
+    aoUsar: () => aoEnviar(area.value),
   });
 }

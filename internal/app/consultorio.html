@@ -1,10 +1,7 @@
 {{template "cabeca-html" (or (and .First "Seu consultório") "Ajustes")}}
 <body data-acoes="true"{{if .First}} class="primeiro"{{end}}>
 {{if .First}}<div class="topo">{{template "marca"}}</div>
-{{else}}<div class="lateral">
-<p class="consultorio"><strong>{{.Person}}</strong><br>{{.Clinic}}</p>
-{{template "menu" "ajustes"}}
-</div>
+{{else}}{{template "lateral" (.Menu "ajustes")}}
 {{end}}<div id="tela">
 <header class="cabeca">
 {{if not .First}}<a class="voltar so-celular" href="/hoje" aria-label="Voltar para Hoje"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>{{end}}
@@ -38,7 +35,10 @@
 {{end}}</div>
 {{with .Errors.weekday}}<p class="erro" id="weekday-erro">{{.}}</p>{{end}}
 </fieldset>
-<div class="salvar"><button class="botao principal">{{if .First}}Abrir o consultório{{else}}Salvar{{end}}</button></div>
+{{if .Hours}}<fieldset><legend>Horário</legend>
+<div class="lado-a-lado de-quatro">{{range .Hours}}{{template "campo" .}}{{end}}</div>
+<p class="dica">É o que aparece livre na agenda. Se você não para para almoçar, deixe o almoço em branco.</p></fieldset>
+{{end}}<div class="salvar"><button class="botao principal">{{if .First}}Abrir o consultório{{else}}Salvar{{end}}</button></div>
 </form>
 {{if not .First}}<form method="post" action="/auth/logout"><button class="botao">Sair deste aparelho</button></form>{{end}}
 </main>

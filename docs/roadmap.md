@@ -11,7 +11,7 @@ Atualizado em 28/12/2026.
 | | |
 | --- | --- |
 | Fase | Demonstração completa e no ar; produto começado, ainda só no computador de quem programa |
-| A seguir | A agenda e os retornos guardados de verdade, ligados ao que já está na [ficha](#fichas); em paralelo, [validar com dentistas](#validação) |
+| A seguir | Os planos de tratamento guardados de verdade, com a tabela de preços; em paralelo, [validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
 | O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
@@ -19,7 +19,7 @@ Atualizado em 28/12/2026.
 
 1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
 2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
-3. **O que a demonstração já mostra**, agora guardado de verdade: agenda e retornos primeiro, depois planos, caixa e documentos.
+3. **O que a demonstração já mostra**, agora guardado de verdade: agenda e retornos já estão; seguem-se planos, caixa e documentos.
 4. **Fichas:** questionário de saúde e assinaturas; imagens depois.
 5. **O resto da base do produto.**
 6. **Ajustes, tabela de preços e quem usa.**
@@ -53,12 +53,13 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 - [x] Dados opcionais que o CFO recomenda: documentos, endereço, convênio, emergência e tratamento anterior ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
 - [x] Criança: responsável, parentesco e como ela é no consultório ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
 - [x] Primeiro dia e lista de pacientes ainda vazios ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
-- [ ] Já marcar horário ao criar a ficha, quando houver agenda
+- [x] Criar a ficha a caminho de marcar o horário, e ver na ficha os próximos horários ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [ ] Último atendimento e próximo horário na lista de pacientes, como no desenho
 - [x] Odontograma de adulto, misto e de leite, marcado dente a dente ou vários de uma vez ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
 - [x] Como a boca estava no primeiro dia anotado, que não muda com o que se faz depois, como o CFO recomenda ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
 - [x] Atendimentos em texto livre, com o mesmo leitor da demonstração: data, dentes, autor e CRO ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
 - [x] Corrigir um atendimento sem apagar o original ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
-- [x] Retorno combinado no atendimento, por enquanto só na ficha ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
+- [x] Retorno combinado no atendimento ([PR 10](https://github.com/cristovaoolegario/app-dentista/pull/10))
 - [ ] Desfazer logo depois de salvar, como na demonstração; por enquanto, corrige-se a marca ou o atendimento
 - [ ] Dentes de leite que continuam na boca depois dos 13 anos
 - [ ] Marcar no odontograma o que o app ainda não conhece: prótese, aparelho, fratura, mobilidade e raiz
@@ -73,7 +74,8 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 ### Ajustes
 
 - [x] Nome, CRO, WhatsApp e dias de atendimento ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
-- [ ] Endereço, horário e almoço, que definem o que aparece livre na agenda
+- [x] Horário e almoço, que definem o que aparece livre na agenda ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [ ] Endereço, para os documentos
 - [ ] Textos das mensagens: passou da hora, confirmar horário, orçamento sem resposta e pagamento atrasado
 - [ ] Tabela de preços: preço, tempo na agenda e prazo de volta de cada tratamento, e tratamento novo
 - [ ] Mudar um preço não altera os planos já enviados
@@ -87,10 +89,20 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 
 ### Agenda e mensagens
 
+- [x] Agenda da semana no computador e do dia no celular, com sábado para quem atende ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Marcar, mudar e desmarcar, sem dois pacientes na mesma hora ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Outra hora, outro tempo e outro motivo, além dos que o app propõe ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Situação do horário; quem não veio ou desmarcou vai para Retornos ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Retornos: passou da hora, próximos 30 dias, mais tarde e já com horário ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Hoje: o próximo paciente, o dia, o que falta registrar e quem chamar de volta ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [x] Abrir o WhatsApp de verdade, com a mensagem pronta para confirmar, avisar da mudança e chamar de volta; na demonstração ele não abre ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
+- [ ] Mais de um dentista atendendo à mesma hora, e encaixar de propósito por cima de outro horário
+- [ ] Fechar a agenda em férias e feriados
+- [ ] Atender ao domingo; por enquanto ele não aparece na agenda
+- [ ] Desfazer logo depois de marcar, mudar ou desmarcar, como na demonstração
 - [ ] Mostrar na semana, em tracejado, o horário que está sendo escolhido (está no desenho; na demonstração o painel cobre parte da semana)
 - [ ] Confirmar os horários do dia seguinte
 - [ ] Mensagem de pagamento atrasado
-- [ ] Abrir o WhatsApp de verdade; na demonstração os números são inventados e ele não abre
 
 ### Base do produto
 
@@ -103,6 +115,7 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 - [ ] Aviso de que não salvou, sem perder o texto
 - [ ] Sem internet: ler o que está na tela, sem poder salvar
 - [x] Registro de quem abriu e mudou cada ficha, com o que havia antes ([PR 9](https://github.com/cristovaoolegario/app-dentista/pull/9))
+- [ ] Registrar também quem vê o aviso de saúde e o último atendimento pela agenda ou pela tela Hoje, sem abrir a ficha
 - [ ] Tela para ver esse registro e recuperar o que havia antes
 - [ ] Duas pessoas mudando a mesma ficha ao mesmo tempo: avisar, em vez de ficar a última
 - [ ] Backup, e teste de recuperar o backup

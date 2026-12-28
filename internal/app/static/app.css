@@ -124,3 +124,26 @@ strong { font-weight: 600; }
 .quando input { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; }
 .quando input[aria-invalid], textarea[aria-invalid] { border-color: #a5230f; box-shadow: inset 0 0 0 1px #a5230f; }
 .quando .erro { margin-top: 6px; }
+
+/* Agenda */
+#o-dia { display: grid; gap: 20px; }
+.escolhido { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 8px; background: var(--rosa); }
+.escolhido span { display: block; color: #5a4555; font-size: 14px; }
+.outro-horario summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; cursor: pointer; }
+.outro-horario summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 12px 0 4px; border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.outro-horario[open] summary::before { transform: rotate(45deg); }
+.outro-horario summary::-webkit-details-marker { display: none; }
+.outro-horario .erro { margin-top: 6px; }
+.painel .linha .oque { overflow-wrap: anywhere; }
+.formulario legend { margin-bottom: 8px; font-weight: 600; }
+.lado-a-lado.de-quatro { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+@media (max-width: 860px) {
+  #o-dia { gap: 12px; }
+}
+/* Nomes que abrem a ficha: no celular, toca-se na linha inteira, menos nos botões dela. */
+.linha .oque > a, .registro .oque > a, .proximo h2 a { display: inline-block; padding: 2px 0; }
+@media (max-width: 860px) {
+  .linha, .registro { position: relative; }
+  .linha .oque > a::after, .registro .oque > a::after { content: ""; position: absolute; inset: 0; }
+  .linha .botao, .registro .botao { position: relative; z-index: 1; }
+}

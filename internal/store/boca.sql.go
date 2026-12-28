@@ -244,19 +244,23 @@ func (q *Queries) FirstDay(ctx context.Context, patientID pgtype.UUID) ([]FirstD
 }
 
 const recalls = `-- name: Recalls :many
-select r.id, r.patient_id, r.visit_id, r.reason, r.due, r.closed_on, r.created_at, v.day as agreed_on from recalls r join visits v on v.id = r.visit_id
+select r.id, r.patient_id, r.visit_id, r.reason, r.due, r.closed_on, r.created_at, r.appointment_id, r.treatment_id, r.why, r.messaged_on, v.day as agreed_on from recalls r left join visits v on v.id = r.visit_id
  where r.patient_id = $1 and r.closed_on is null order by r.due, r.created_at
 `
 
 type RecallsRow struct {
-	ID        pgtype.UUID
-	PatientID pgtype.UUID
-	VisitID   pgtype.UUID
-	Reason    string
-	Due       pgtype.Date
-	ClosedOn  pgtype.Date
-	CreatedAt pgtype.Timestamptz
-	AgreedOn  pgtype.Date
+	ID            pgtype.UUID
+	PatientID     pgtype.UUID
+	VisitID       pgtype.UUID
+	Reason        string
+	Due           pgtype.Date
+	ClosedOn      pgtype.Date
+	CreatedAt     pgtype.Timestamptz
+	AppointmentID pgtype.UUID
+	TreatmentID   pgtype.UUID
+	Why           string
+	MessagedOn    pgtype.Date
+	AgreedOn      pgtype.Date
 }
 
 func (q *Queries) Recalls(ctx context.Context, patientID pgtype.UUID) ([]RecallsRow, error) {
@@ -276,6 +280,10 @@ func (q *Queries) Recalls(ctx context.Context, patientID pgtype.UUID) ([]Recalls
 			&i.Due,
 			&i.ClosedOn,
 			&i.CreatedAt,
+			&i.AppointmentID,
+			&i.TreatmentID,
+			&i.Why,
+			&i.MessagedOn,
 			&i.AgreedOn,
 		); err != nil {
 			return nil, err

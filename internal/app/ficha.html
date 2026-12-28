@@ -1,11 +1,12 @@
 {{template "cabeca-html" .Name}}
 <body data-acoes="true" data-hoje="{{.Today}}">
-{{template "lateral" .}}
+{{template "lateral" (.Menu "pacientes")}}
 <div id="tela">
 <header class="cabeca">
 <a class="voltar" href="/pacientes" aria-label="Voltar para Pacientes">{{template "seta"}}<span class="so-pc">Pacientes</span></a>
 <div class="nome"><h1>{{.Name}}</h1><p>{{.Sub}}</p></div>
 <a class="botao" href="/pacientes/{{.ID}}/editar"><span class="so-celular">Editar</span><span class="so-pc">Editar dados</span></a>
+<a class="botao so-pc" href="/agenda?marcar={{.ID}}">Marcar horário</a>
 <div class="acoes"><a class="botao principal" href="/pacientes/{{.ID}}/atendimento"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Registrar atendimento</a></div>
 </header>
 <main>
@@ -15,9 +16,15 @@
 <div class="colunas">
 <div class="cartao">
 <section id="fazer"><h2>A fazer</h2></section>
+<section><h2>Na agenda</h2>
+{{range .Slots}}<div class="linha"><div class="oque"><strong>{{.Label}}</strong><span>{{.Note}}</span></div>
+<a class="botao texto" href="/agenda?dia={{.Value}}" aria-label="Ver na agenda: {{.Label}}">Ver</a></div>
+{{else}}<p class="vazio">Nenhum horário marcado.</p>
+{{end}}<p class="ver"><a class="botao texto" href="/agenda?marcar={{.ID}}">Marcar horário</a></p></section>
 {{if .Recalls}}<section><h2>Retorno</h2>
 {{range .Recalls}}<div class="linha"><div class="oque"><strong>{{.Title}}</strong><span>{{.Agreed}}</span></div>
-<form method="post" action="/pacientes/{{$.ID}}/retornos/{{.ID}}"><button class="botao texto" aria-label="Já voltou: {{.Title}}">Já voltou</button></form></div>
+<div class="botoes"><a class="botao texto" href="/agenda?marcar={{$.ID}}&amp;retorno={{.ID}}" aria-label="Marcar: {{.Title}}">Marcar</a>
+<form method="post" action="/pacientes/{{$.ID}}/retornos/{{.ID}}"><button class="botao texto" aria-label="Já voltou: {{.Title}}">Já voltou</button></form></div></div>
 {{end}}</section>{{end}}
 </div>
 <section class="cartao"><h2>Atendimentos</h2>

@@ -11,6 +11,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/jackc/pgx/v5/pgtype"
+
 	"app-dentista/internal/store"
 )
 
@@ -24,12 +26,14 @@ var weekdayNames = []string{"Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"}
 
 // clinicView é o formulário do consultório, no primeiro acesso e em Ajustes.
 type clinicView struct {
-	First                      bool
-	Saved                      bool
-	Email                      string
-	Person, Clinic, CRO, Phone string
-	Weekdays                   []weekday
-	Errors                     map[string]string // por campo
+	frame
+	First      bool
+	Saved      bool
+	Email      string
+	CRO, Phone string
+	Hours      []field
+	Weekdays   []weekday
+	Errors     map[string]string // por campo
 }
 
 func (v *clinicView) check(days []int32) {
@@ -61,9 +65,18 @@ func settings(r *http.Request, q *store.Queries) (reply, error) {
 	if clinic.Name == "" {
 		return redirect(r, "/primeiro-acesso"), nil
 	}
-	v := clinicView{Saved: r.URL.Query().Has("salvo"), Email: me.Email,
-		Person: me.Name, CRO: me.Cro, Clinic: clinic.Name, Phone: formatPhone(clinic.Phone)}
+	v := clinicView{frame: frame{Person: me.Name, Clinic: clinic.Name}, Saved: r.URL.Query().Has("salvo"), Email: me.Email,
+		CRO: me.Cro, Phone: formatPhone(clinic.Phone)}
 	v.check(clinic.Weekdays)
+	v.Hours = hourFields()
+	for i, minutes := range []pgtype.Int2{{Int16: clinic.Opens, Valid: true}, {Int16: clinic.Closes, Valid: true}, clinic.LunchFrom, clinic.LunchTo} {
+		if minutes.Valid {
+			v.Hours[i].Value = formatTime(minutes.Int16)
+		}
+	}
+	if v.Due, err = q.CountDue(r.Context()); err != nil {
+		return nil, err
+	}
 	return page(http.StatusOK, "consultorio.html", v), nil
 }
 
@@ -73,8 +86,8 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 		return nil, err
 	}
 	v := clinicView{First: clinic.Name == "", Email: me.Email, Errors: map[string]string{},
-		Person: oneLine(r.PostFormValue("person")), Clinic: oneLine(r.PostFormValue("clinic")),
-		CRO: oneLine(r.PostFormValue("cro")), Phone: oneLine(r.PostFormValue("phone"))}
+		frame: frame{Person: oneLine(r.PostFormValue("person")), Clinic: oneLine(r.PostFormValue("clinic"))},
+		CRO:   oneLine(r.PostFormValue("cro")), Phone: oneLine(r.PostFormValue("phone"))}
 	days := []int32{}
 	for i := range weekdayNames {
 		if n := i + 1; slices.Contains(r.PostForm["weekday"], strconv.Itoa(n)) {
@@ -101,11 +114,22 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 	if len(days) == 0 {
 		v.Errors["weekday"] = "Escolha pelo menos um dia."
 	}
+	// No primeiro acesso não se pergunta o horário: começa com um comum, que se muda em Ajustes.
+	hours := [4]pgtype.Int2{{Int16: 8*60 + 30, Valid: true}, {Int16: 18 * 60, Valid: true}, {Int16: 12 * 60, Valid: true}, {Int16: 14 * 60, Valid: true}}
+	if !v.First {
+		if v.Hours, hours, ok = readHours(r); !ok {
+			v.Errors["hours"] = "Confira o horário."
+		}
+	}
+	if v.Due, err = q.CountDue(r.Context()); err != nil {
+		return nil, err
+	}
 	if len(v.Errors) > 0 {
 		return page(http.StatusUnprocessableEntity, "consultorio.html", v), nil
 	}
 	if err := q.SaveClinic(r.Context(), store.SaveClinicParams{
 		Person: v.Person, Cro: cro, Name: v.Clinic, Phone: phone, Weekdays: days,
+		Opens: hours[0].Int16, Closes: hours[1].Int16, LunchFrom: hours[2], LunchTo: hours[3],
 	}); err != nil {
 		return nil, err
 	}
@@ -113,6 +137,44 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 		return redirect(r, "/hoje"), nil
 	}
 	return redirect(r, "/ajustes?salvo"), nil
+}
+
+func hourFields() []field {
+	return []field{{ID: "opens", Label: "Abre", Max: 8, Required: true}, {ID: "closes", Label: "Fecha", Max: 8, Required: true},
+		{ID: "lunch_from", Label: "Almoço, de", Max: 8}, {ID: "lunch_to", Label: "Até", Max: 8}}
+}
+
+// readHours lê o horário do consultório. O almoço pode ficar em branco.
+func readHours(r *http.Request) (fields []field, hours [4]pgtype.Int2, ok bool) {
+	fields, ok = hourFields(), true
+	wrong := func(i int, text string) { fields[i].Error, ok = text, false }
+	for i := range fields {
+		f := &fields[i]
+		f.Value = oneLine(r.PostFormValue(f.ID))
+		if f.Value == "" && !f.Required {
+			continue
+		}
+		minutes, valid := parseTime(f.Value)
+		if !valid {
+			wrong(i, "Escreva a hora, como 8:30.")
+			continue
+		}
+		hours[i] = pgtype.Int2{Int16: minutes, Valid: true}
+	}
+	switch opens, closes, from, to := hours[0], hours[1], hours[2], hours[3]; {
+	case !ok:
+	case closes.Int16 <= opens.Int16:
+		wrong(1, "Tem de ser depois de abrir.")
+	case from.Valid && !to.Valid:
+		wrong(3, "Falta quando o almoço acaba.")
+	case !from.Valid && to.Valid:
+		wrong(2, "Falta quando o almoço começa.")
+	case from.Valid && (from.Int16 < opens.Int16 || to.Int16 > closes.Int16):
+		wrong(2, "O almoço tem de caber no horário do consultório.")
+	case from.Valid && to.Int16 <= from.Int16:
+		wrong(3, "Tem de ser depois de começar.")
+	}
+	return fields, hours, ok
 }
 
 // account devolve a pessoa e o consultório dela, vazio se ainda não o abriu.
@@ -194,27 +256,71 @@ func formatPhone(n string) string {
 }
 
 type todayView struct {
+	diaryView
 	Greeting, Date string
-	Person, Clinic string
 	NoCRO          bool
 	NoPatients     bool
 }
 
-func today(r *http.Request, q *store.Queries) (reply, error) {
-	me, clinic, err := account(r, q)
-	if err != nil {
-		return nil, err
-	}
-	if clinic.Name == "" {
-		return redirect(r, "/primeiro-acesso"), nil
-	}
+// today é o dia: quem vem a seguir, o que falta registrar e quem chamar de volta.
+func today(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	count, err := q.CountPatients(r.Context())
 	if err != nil {
 		return nil, err
 	}
-	greeting, date := greet(time.Now(), me.Name)
-	return page(http.StatusOK, "hoje.html", todayView{Greeting: greeting, Date: date, Person: me.Name, Clinic: clinic.Name,
-		NoCRO: me.Cro == "", NoPatients: count == 0}), nil
+	d, err := newDiary(r, q, f)
+	if err != nil {
+		return nil, err
+	}
+	if err := d.add(q.Appointments(r.Context(), store.AppointmentsParams{First: d.today, Last: d.today})); err != nil {
+		return nil, err
+	}
+	missing, err := q.Unregistered(r.Context(), store.UnregisteredParams{First: pgtype.Date{Time: d.today.Time.Add(-week), Valid: true}, Day: d.today, Now: d.now})
+	if err != nil {
+		return nil, err
+	}
+	for _, a := range missing {
+		d.Missing = append(d.Missing, slotOf(a))
+	}
+	if err := d.readRecalls(r.Context(), q); err != nil {
+		return nil, err
+	}
+	// Aqui só se chama quem já passou da hora; os outros ficam em Retornos.
+	d.Recalls = slices.DeleteFunc(d.Recalls, func(c recallRow) bool { return c.Due > iso(d.today) })
+	if r.URL.Query().Has("chamou") {
+		d.Done = &done{Kind: "chamou"}
+	}
+	if err := d.readPeople(r.Context(), q); err != nil {
+		return nil, err
+	}
+	saturday, err := d.saturday(r.Context(), q, monday(d.today.Time))
+	if err != nil {
+		return nil, err
+	}
+	greeting, date := greet(time.Now(), f.Person)
+	return page(http.StatusOK, "hoje.html", todayView{Greeting: greeting, Date: date + ". " + d.left(count > 0), NoCRO: f.cro == "", NoPatients: count == 0,
+		diaryView: diaryView{frame: f, Screen: "hoje", Today: iso(d.today), Now: d.now, Saturday: saturday, Data: d}}), nil
+}
+
+// left diz quantos pacientes ainda vêm hoje.
+func (d *diary) left(patients bool) string {
+	n := 0
+	for _, s := range d.Slots {
+		if !s.Attended && s.State != "faltou" && int32(s.Start)+int32(s.Minutes) > d.now {
+			n++
+		}
+	}
+	switch {
+	case !patients:
+		return "Nenhum paciente ainda."
+	case len(d.Slots) == 0:
+		return "Ninguém marcado para hoje."
+	case n == 0:
+		return "Dia terminado."
+	case n == 1:
+		return "Falta 1 paciente."
+	}
+	return "Faltam " + strconv.Itoa(n) + " pacientes."
 }
 
 // Por enquanto, todos os consultórios usam a hora de Brasília.
@@ -238,8 +344,14 @@ func greet(now time.Time, name string) (greeting, date string) {
 		greeting = "Boa tarde"
 	}
 	first, _, _ := strings.Cut(name, " ")
-	days := []string{"Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"}
-	return greeting + ", " + first, days[now.Weekday()] + ", " + strconv.Itoa(now.Day()) + " de " + monthNames[now.Month()-1]
+	return greeting + ", " + first, dayNames[now.Weekday()] + ", " + strconv.Itoa(now.Day()) + " de " + monthNames[now.Month()-1]
+}
+
+var dayNames = []string{"Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"}
+
+// dayAndTime escreve "Terça, 9 de março de 2027, 14:00".
+func dayAndTime(d time.Time, minutes int16) string {
+	return dayNames[d.Weekday()] + ", " + inWords(d) + ", " + formatTime(minutes)
 }
 
 // inWords escreve "9 de setembro de 2027".

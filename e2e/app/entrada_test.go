@@ -12,7 +12,8 @@ import (
 )
 
 var clinic = url.Values{"person": {"Lívia Moura"}, "clinic": {"Lívia Moura Odontologia"}, "cro": {""},
-	"phone": {"(11) 90000-0001"}, "weekday": {"1", "2", "3"}}
+	"phone": {"(11) 90000-0001"}, "weekday": {"1", "2", "3"},
+	"opens": {"8:30"}, "closes": {"18:00"}, "lunch_from": {"12:00"}, "lunch_to": {"14:00"}}
 
 func with(field string, values ...string) url.Values {
 	v := url.Values{}
