@@ -2,7 +2,7 @@
 
 App para o dentista que atende sozinho ou em consultório pequeno: odontograma, plano de tratamento, retornos e caixa. Ele escreve o que fez no atendimento e a ficha se atualiza.
 
-O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/). A seguir vêm uma demonstração com dados inventados e, depois, o produto.
+O nome é provisório e o app ainda não foi programado. Por enquanto há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e o começo da [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. Depois vem o produto.
 
 ## Ver no computador
 
@@ -26,6 +26,14 @@ go test -tags e2e ./e2e
 ```
 
 O segundo comando abre o site em um navegador de verdade. Na primeira vez, baixa o navegador. Para guardar imagens das telas, defina `SHOTS` com o caminho de uma pasta.
+
+## Demonstração
+
+Fica em `site/public/demo`, sem servidor: o que a pessoa muda vive no `sessionStorage` e some ao fechar a aba. O dia é sempre terça, 9 de março de 2027.
+
+`leitor.js` lê o texto do atendimento com regras fixas, sem IA. O que ele não entende fica só no texto, e sem o número do dente ele pergunta. As frases que tem de acertar estão em `e2e/leitor_test.go`: para ensinar uma nova, comece por lá.
+
+Já dá para ver o dia, os pacientes e a ficha, e registrar um atendimento. Faltam agenda, planos, retornos, caixa e documentos, e depois o passeio guiado e o botão na apresentação.
 
 ## Pipeline
 

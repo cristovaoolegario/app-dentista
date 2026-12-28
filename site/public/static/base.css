@@ -1,0 +1,28 @@
+/* Letra, cores e ponto de partida da apresentação e da demonstração. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --tinta: #2a1726;
+  --linha: #eadde5;
+  --fundo: #f8f2f5;
+  --berinjela: #4b1742;
+  --contorno: #a88b9f;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 16px/1.45 "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, p, dl, dd, ul, figure, blockquote { margin: 0; padding: 0; }
+h1, h2 { font-weight: 700; text-wrap: balance; }
