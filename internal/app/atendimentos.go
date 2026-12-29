@@ -49,7 +49,10 @@ func visitPage(r *http.Request, q *store.Queries, f frame, read func(*http.Reque
 	}
 	now := time.Now()
 	v = visitForm{frame: f, Today: iso(dateOf(now)), NewID: newID().String(), Day: formatDate(dateOf(now)), NoCRO: f.cro == ""}
-	v.Chart, err = readChart(r.Context(), q, p, now)
+	if v.Chart, err = readChart(r.Context(), q, p, now); err != nil {
+		return v, p, false, err
+	}
+	v.Chart.Prices, err = readPrices(r, q)
 	return v, p, true, err
 }
 
@@ -117,7 +120,13 @@ func createVisit(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	if err := q.CloseVisited(r.Context(), store.CloseVisitedParams{PatientID: p.ID, Day: day, Cleaned: cleaned}); err != nil {
 		return nil, err
 	}
+	if err := plansFollow(r.Context(), q, p.ID); err != nil {
+		return nil, err
+	}
 	if c.Recall != nil {
+		if err := q.CloseSameRecall(r.Context(), store.CloseSameRecallParams{PatientID: p.ID, Reason: c.Recall.Reason}); err != nil {
+			return nil, err
+		}
 		if err := q.CreateRecall(r.Context(), store.CreateRecallParams{PatientID: p.ID, VisitID: id, Reason: c.Recall.Reason, Due: c.due}); err != nil {
 			return nil, err
 		}

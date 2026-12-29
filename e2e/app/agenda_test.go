@@ -417,7 +417,7 @@ func TestHoje(t *testing.T) {
 			path := create(t, c, form("name", "Tiago Nunes", "allergies", "penicilina"))
 			c.post(path+"/dentes", teeth(`{"tipo":"canal","dente":26,"estado":"fazer"}`), 303)
 			mark := chartOf(t, c, path).Marcas[0].ID
-			davi := idOf(create(t, c, form("name", "Davi Rocha", "birth", time.Now().AddDate(-8, 0, 0).Format("02/01/2006"), "guardian", "Renata Rocha", "kinship", "mae")))
+			davi := idOf(create(t, c, form("name", "Davi Rocha", "birth", time.Now().In(brasilia).AddDate(-8, 0, 0).Format("02/01/2006"), "guardian", "Renata Rocha", "kinship", "mae")))
 			now := time.Now().In(brasilia)
 			hoje := now.Format(time.DateOnly)
 			if now.Weekday() != time.Sunday { // ao domingo não se marca

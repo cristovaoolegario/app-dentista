@@ -25,7 +25,7 @@ update treatments
        done_on = case when @state = 'feito' then coalesce(done_on, @day::date) end,
        started_on = case when @sessions::smallint > 0 then coalesce(started_on, @day::date) end,
        removed = @removed
- where id = @id and patient_id = @patient_id and not removed;
+ where id = @id and patient_id = @patient_id and not removed and (kind = 'outro') = (@kind = 'outro');
 
 -- name: Visits :many
 select * from visits where patient_id = @patient_id order by day desc, created_at desc;
@@ -51,3 +51,8 @@ insert into recalls (patient_id, visit_id, reason, due) values (@patient_id, @vi
 
 -- name: CloseRecall :exec
 update recalls set closed_on = today() where id = @id and patient_id = @patient_id and closed_on is null;
+
+-- name: CloseSameRecall :exec
+-- Combinar de novo a mesma coisa substitui o que estava combinado.
+update recalls set closed_on = today()
+ where patient_id = @patient_id and closed_on is null and why = '' and lower(reason) = lower(@reason::text);

@@ -51,6 +51,7 @@ type person struct {
 	Child    bool        `json:"crianca,omitempty"`
 	Milk     bool        `json:"soLeite,omitempty"`
 	Marks    []mark      `json:"marcas"`
+	Plans    []planView  `json:"planos,omitempty"`
 	Visits   []lastVisit `json:"atendimentos"` // só o último
 }
 
@@ -91,26 +92,30 @@ type request struct {
 	Notify  bool   `json:"avisar,omitempty"`
 	Taken   bool   `json:"ocupado,omitempty"`
 	Search  string `json:"procura,omitempty"`
+	New     bool   `json:"novoPlano,omitempty"`
 }
 
 // diary são os dados que a agenda, os retornos e a tela Hoje levam na página.
 type diary struct {
-	Sender   string               `json:"remetente"`
-	Opens    int16                `json:"abre"`
-	Closes   int16                `json:"fecha"`
-	Lunch    []int16              `json:"almoco"`
-	Weekdays []int32              `json:"dias"`
-	People   map[string]person    `json:"pacientes"`
-	Slots    []slot               `json:"agenda"`
-	Booked   map[string][][]int16 `json:"ocupados"`   // por dia, [início, minutos]
-	Planned  []string             `json:"comHorario"` // tratamentos já marcados
-	Recalls  []recallRow          `json:"retornos"`
-	Recalled []slot               `json:"dosRetornos"`  // os que se marcaram a partir de um retorno
-	Missing  []slot               `json:"porRegistrar"` // já passaram e não têm atendimento
-	Found    []found              `json:"achados"`      // para escolher quem marcar
-	Request  request              `json:"pedido"`
-	Done     *done                `json:"feito,omitempty"`
-	NewID    string               `json:"novo"`
+	Sender      string               `json:"remetente"`
+	Opens       int16                `json:"abre"`
+	Closes      int16                `json:"fecha"`
+	Lunch       []int16              `json:"almoco"`
+	Weekdays    []int32              `json:"dias"`
+	People      map[string]person    `json:"pacientes"`
+	Slots       []slot               `json:"agenda"`
+	Booked      map[string][][]int16 `json:"ocupados"`   // por dia, [início, minutos]
+	Planned     []string             `json:"comHorario"` // tratamentos já marcados
+	Recalls     []recallRow          `json:"retornos"`
+	Recalled    []slot               `json:"dosRetornos"`  // os que se marcaram a partir de um retorno
+	Missing     []slot               `json:"porRegistrar"` // já passaram e não têm atendimento
+	Found       []found              `json:"achados"`      // para escolher quem marcar
+	Request     request              `json:"pedido"`
+	Done        *done                `json:"feito,omitempty"`
+	NewID       string               `json:"novo"`
+	Prices      []price              `json:"precos"`
+	Clinic      *clinicData          `json:"consultorio,omitempty"` // só nos planos, como os dois seguintes
+	ByTreatment map[string]slot      `json:"marcados,omitempty"`
 
 	today pgtype.Date
 	now   int32
@@ -123,6 +128,15 @@ type diaryView struct {
 	Now           int32
 	Saturday      bool
 	Data          *diary
+}
+
+// Tab é a parte do menu em que a tela está.
+func (v diaryView) Tab() string {
+	switch v.Screen {
+	case "plano", "novo-plano", "folha":
+		return "planos"
+	}
+	return v.Screen
 }
 
 const week = 7 * 24 * time.Hour
@@ -143,6 +157,9 @@ func newDiary(r *http.Request, q *store.Queries, f frame) (*diary, error) {
 		Found: []found{}, NewID: newID().String(), today: dateOf(now), now: minuteOf(now)}
 	if clinic.LunchFrom.Valid {
 		d.Lunch = []int16{clinic.LunchFrom.Int16, clinic.LunchTo.Int16}
+	}
+	if d.Prices, err = readPrices(r, q); err != nil {
+		return nil, err
 	}
 	booked, err := q.Booked(r.Context(), d.today)
 	for _, b := range booked {
@@ -178,7 +195,7 @@ func (d *diary) readRecalls(ctx context.Context, q *store.Queries) error {
 }
 
 // readPeople lê todos os pacientes de que a página fala.
-func (d *diary) readPeople(ctx context.Context, q *store.Queries) error {
+func (d *diary) readPeople(ctx context.Context, q *store.Queries, also ...pgtype.UUID) error {
 	ids := []pgtype.UUID{}
 	seen := map[string]bool{"": true}
 	add := func(s string) {
@@ -197,6 +214,9 @@ func (d *diary) readPeople(ctx context.Context, q *store.Queries) error {
 		add(c.Patient)
 	}
 	add(d.Request.Patient)
+	for _, id := range also {
+		add(id.String())
+	}
 	if d.Done != nil && d.Done.Slot != nil {
 		add(d.Done.Slot.Patient)
 	}
@@ -212,10 +232,14 @@ func (d *diary) readPeople(ctx context.Context, q *store.Queries) error {
 	for _, t := range marks {
 		byPatient[t.PatientID] = append(byPatient[t.PatientID], markOf(t))
 	}
+	plans, err := readPlans(ctx, q, ids)
+	if err != nil {
+		return err
+	}
 	now := time.Now()
 	for _, p := range people {
 		v := person{ID: p.ID.String(), Name: called(p.Name, p.SocialName), Age: age(p.Birth, now), Phone: formatPhone(p.Phone),
-			Alerts: alerts(p.Allergies, p.Conditions, ""), Allergic: p.Allergies != "", Marks: byPatient[p.ID], Visits: []lastVisit{}}
+			Alerts: alerts(p.Allergies, p.Conditions, ""), Allergic: p.Allergies != "", Marks: byPatient[p.ID], Plans: plans[p.ID.String()], Visits: []lastVisit{}}
 		if v.Marks == nil {
 			v.Marks = []mark{}
 		}
@@ -297,6 +321,9 @@ func agenda(r *http.Request, q *store.Queries, f frame) (reply, error) {
 			s := slotOf(a)
 			d.Done = &done{kind, &s}
 		}
+	}
+	if query.Has("aprovado") {
+		d.Done = &done{Kind: "plano-aprovado"}
 	}
 	if err := d.readRecalls(r.Context(), q); err != nil {
 		return nil, err

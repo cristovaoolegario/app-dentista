@@ -54,7 +54,7 @@ func (q *Queries) Me(ctx context.Context) (MeRow, error) {
 }
 
 const myClinic = `-- name: MyClinic :one
-select name, phone, weekdays, opens, closes, lunch_from, lunch_to from clinics where id = cur_clinic()
+select name, phone, weekdays, opens, closes, lunch_from, lunch_to, address, city from clinics where id = cur_clinic()
 `
 
 type MyClinicRow struct {
@@ -65,6 +65,8 @@ type MyClinicRow struct {
 	Closes    int16
 	LunchFrom pgtype.Int2
 	LunchTo   pgtype.Int2
+	Address   string
+	City      string
 }
 
 func (q *Queries) MyClinic(ctx context.Context) (MyClinicRow, error) {
@@ -78,6 +80,8 @@ func (q *Queries) MyClinic(ctx context.Context) (MyClinicRow, error) {
 		&i.Closes,
 		&i.LunchFrom,
 		&i.LunchTo,
+		&i.Address,
+		&i.City,
 	)
 	return i, err
 }
@@ -100,7 +104,7 @@ func (q *Queries) RequestLink(ctx context.Context, arg RequestLinkParams) (bool,
 
 const saveClinic = `-- name: SaveClinic :exec
 select save_clinic($1::text, $2::text, $3::text, $4::text, $5::int[],
-  $6::smallint, $7::smallint, $8::smallint, $9::smallint)
+  $6::smallint, $7::smallint, $8::smallint, $9::smallint, $10::text, $11::text)
 `
 
 type SaveClinicParams struct {
@@ -113,6 +117,8 @@ type SaveClinicParams struct {
 	Closes    int16
 	LunchFrom pgtype.Int2
 	LunchTo   pgtype.Int2
+	Address   string
+	City      string
 }
 
 func (q *Queries) SaveClinic(ctx context.Context, arg SaveClinicParams) error {
@@ -126,6 +132,8 @@ func (q *Queries) SaveClinic(ctx context.Context, arg SaveClinicParams) error {
 		arg.Closes,
 		arg.LunchFrom,
 		arg.LunchTo,
+		arg.Address,
+		arg.City,
 	)
 	return err
 }

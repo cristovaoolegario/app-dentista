@@ -3,6 +3,7 @@
 package app
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -70,6 +71,18 @@ func New(pool *pgxpool.Pool, cfg Config, log *slog.Logger) http.Handler {
 	mux.HandleFunc("POST /agenda/{id}/mudar", s.user(inClinic(onAppointment(moveAppointment))))
 	mux.HandleFunc("POST /agenda/{id}/situacao", s.user(inClinic(onAppointment(situateAppointment))))
 	mux.HandleFunc("POST /agenda/{id}/desmarcar", s.user(inClinic(onAppointment(cancelAppointment))))
+	mux.HandleFunc("GET /planos", s.user(inClinic(plans)))
+	mux.HandleFunc("GET /planos/{id}", s.user(inClinic(planPage("plano", "Plano"))))
+	mux.HandleFunc("GET /planos/{id}/novo", s.user(inClinic(planPage("novo-plano", "Plano"))))
+	mux.HandleFunc("GET /planos/{id}/folha", s.user(inClinic(planPage("folha", "Folha do plano"))))
+	mux.HandleFunc("POST /planos/{id}", s.user(inClinic(onPlan(savePlan))))
+	mux.HandleFunc("POST /planos/{id}/resposta", s.user(inClinic(onPlan(answerPlan))))
+	mux.HandleFunc("POST /planos/{id}/reabrir", s.user(inClinic(onPlan(reopenPlan))))
+	mux.HandleFunc("POST /planos/{id}/feito", s.user(inClinic(onPlan(doneInPlan))))
+	mux.HandleFunc("GET /precos", s.user(inClinic(prices)))
+	mux.HandleFunc("POST /precos", s.user(inClinic(addPrice)))
+	mux.HandleFunc("POST /precos/{id}", s.user(inClinic(changePrice)))
+	mux.HandleFunc("GET /mais", s.user(inClinic(more)))
 	mux.HandleFunc("GET /retornos", s.user(inClinic(recalls)))
 	mux.HandleFunc("POST /retornos/{id}/chamou", s.user(inClinic(messaged)))
 
@@ -144,6 +157,10 @@ func (s *server) user(h func(*http.Request, *store.Queries) (reply, error)) http
 			answer, err = h(r, q)
 			return err
 		})
+		if errors.Is(err, errPlanChanged) {
+			http.Redirect(w, r, "/planos/"+r.PathValue("id")+"?mudou", http.StatusSeeOther)
+			return
+		}
 		if err != nil {
 			s.fail(w, r, "pedido falhou", err)
 			return

@@ -16,7 +16,7 @@ function motivo(r) {
 }
 
 // Junta a leitura do texto com as correções e calcula como a ficha fica.
-function calcula(p, texto, { respostas, ajustes, ...corrigido }, doPlano) {
+function calcula(p, texto, { respostas, ajustes, ...corrigido }, doPlano, volta) {
   const lido = ler(texto, pendentes(p));
   const perguntas = lido.duvidas.map((d) => ({ ...d, chave: d.trecho }));
   const mudancas = [];
@@ -39,6 +39,8 @@ function calcula(p, texto, { respostas, ajustes, ...corrigido }, doPlano) {
     else iguais.push(titulo(final));
   }
   let retorno = lido.retorno && { data: lido.retorno.data, motivo: motivo(lido.retorno), trecho: lido.retorno.trecho };
+  // Se o texto não diz quando volta, vale o prazo da tabela.
+  retorno ||= volta?.(linhas.map((l) => l.t).filter((t) => t.feito)) ?? retorno;
   if (retorno && corrigido.retorno !== undefined) retorno = corrigido.retorno;
   const plano = linhas.some((l) => l.t.preco !== undefined && l.t.feito) ? doPlano?.(depois) : null;
   return { perguntas, linhas, iguais, retorno, plano, depois, soTexto: lido.soTexto, total: linhas.length + (plano ? 1 : 0) + (retorno ? 1 : 0) };
@@ -70,7 +72,7 @@ function linhaDoRetorno(r, corrigido, onde, refaz) {
     const data = e('input', { type: 'date', id: 'p-data', value: r.data, min: somaDias(hoje, 1) });
     const oque = e('input', { id: 'p-motivo', value: r.motivo, maxlength: 60, autocomplete: 'off' });
     const erro = e('p', { class: 'erro', role: 'alert' });
-    const d = painel({ titulo: 'Retorno', sub: 'O app leu isto no seu texto', corpo: [campo('Para quê', oque), campo('Dia', data), erro,
+    const d = painel({ titulo: 'Retorno', sub: r.nota ?? 'O app leu isto no seu texto', corpo: [campo('Para quê', oque), campo('Dia', data), erro,
       e('button', { type: 'button', class: 'botao texto', on: { click: () => { d.close(); corrigido.retorno = null; refaz(); } } }, 'Tirar esta mudança')], acao: 'Usar assim', aoUsar: () => {
       const valida = /^\d{4}-\d{2}-\d{2}$/.test(data.value) && dataValida(...data.value.split('-').map(Number));
       if (!valida || valida <= hoje) { erro.textContent = 'Escolha um dia depois de hoje.'; data.focus(); return false; }
@@ -80,7 +82,7 @@ function linhaDoRetorno(r, corrigido, onde, refaz) {
     } });
   };
   const figura = e('span', { class: 'mudou data' }, e('strong', {}, diaDoMes(r.data)), e('span', {}, mesCurto(r.data)));
-  return linha(figura, `${r.motivo} em ${porExtenso(r.data)}`, r.trecho ? `De “${r.trecho}”` : onde, e('button', { type: 'button', class: 'botao texto', id: 'mudar-retorno', 'aria-label': 'Mudar retorno', on: { click: abre } }, 'Mudar'));
+  return linha(figura, `${r.motivo} em ${porExtenso(r.data)}`, r.trecho ? `De “${r.trecho}”` : r.nota ?? onde, e('button', { type: 'button', class: 'botao texto', id: 'mudar-retorno', 'aria-label': 'Mudar retorno', on: { click: abre } }, 'Mudar'));
 }
 
 function pergunta(p, q, i, { respostas }, situacao, refaz) {
@@ -120,13 +122,14 @@ function sobra(trechos) {
 // `corrigido` guarda o que o dentista corrigiu à mão, que vale enquanto o app ler a mesma coisa no texto.
 export const semCorrecoes = () => ({ ajustes: {}, respostas: {}, retorno: undefined });
 
-export function leitura({ p, area, corrigido = semCorrecoes(), situacao, plano, onde, salva }) {
+// `volta` recebe o que se fez e propõe um retorno.
+export function leitura({ p, area, corrigido = semCorrecoes(), situacao, plano, volta, onde, salva }) {
   const muda = e('section', { class: 'cartao' }), previsao = e('section', { class: 'cartao boca-toda so-pc' }), acoes = e('div', { class: 'salvar' });
 
   // Refaz só o lado da leitura, para o cursor não sair do texto.
   const refaz = () => {
     const foco = document.activeElement?.id, cursor = document.activeElement?.selectionStart;
-    const texto = area.value, r = calcula(p, texto, corrigido, plano), aberta = r.perguntas.some((q) => q.aberta), vazio = !texto.trim();
+    const texto = area.value, r = calcula(p, texto, corrigido, plano, volta), aberta = r.perguntas.some((q) => q.aberta), vazio = !texto.trim();
     const nota = [sobra(r.soTexto), r.iguais.length > 0 && `${lista(r.iguais)}: já estava assim na ficha.`].filter(Boolean).join(' ');
     muda.replaceChildren(e('h2', {}, 'O que muda na ficha'),
       ...r.perguntas.map((q, i) => pergunta(p, q, i, corrigido, situacao, refaz)),

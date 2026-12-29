@@ -6,7 +6,7 @@ import { daAgenda, doPaciente, paraRegistrar } from './enderecos.js';
 import { bate } from './horarios.js';
 import { abreMensagem, textoDesmarcado, textoMarcado, textoMudou } from './mensagem.js';
 import { caixinha, campo, desenho, escolha, escolhido, listaDe, painel } from './pecas.js';
-import { comecado, maiuscula, tabela, titulo } from './tratamentos.js';
+import { comecado, daTabela, maiuscula, outros, tabela, titulo } from './tratamentos.js';
 
 const semSessao = (c) => c.oque.split(',')[0];
 const tratamentoDe = (c) => paciente(c.quem).tratamentos.find((t) => t.id === c.tratamento);
@@ -128,7 +128,7 @@ function escolheTempo(inicial) {
   return { campo: campo('Tempo', lista), lista, min: () => Number(lista.value) };
 }
 
-const outras = [['Limpeza', 60], ['Avaliação', 60], ['Revisão', 60], ['Manutenção do aparelho', 60]];
+const outras = real ? [['Limpeza', tabela.limpeza.min], ...outros.map((o) => [o.nome, o.min]), ['Revisão', 60]] : [['Limpeza', 60], ['Avaliação', 60], ['Revisão', 60], ['Manutenção do aparelho', 60]];
 
 // Com `trocar`, o paciente já vem escolhido e o botão deixa procurar outro.
 export function painelMarcar({ quem, data = hoje, rid, trocar }, mostrar) {
@@ -148,11 +148,11 @@ export function painelMarcar({ quem, data = hoje, rid, trocar }, mostrar) {
   };
   const montaOpcoes = () => {
     const p = paciente(quemEh.value);
-    opcoes = porMarcar(p).map((t) => ({ t, oque: comecado(t) ? `${titulo(t)}, sessão ${t.sessoes.feitas + 1}` : titulo(t), min: tabela[t.tipo].min, tratamento: t.id }));
+    opcoes = porMarcar(p).map((t) => ({ t, oque: comecado(t) ? `${titulo(t)}, sessão ${t.sessoes.feitas + 1}` : titulo(t), min: daTabela(t).min, tratamento: t.id }));
     const preferida = r?.quem === p.id ? opcoes.findIndex((o) => o.tratamento === r.tratamento) : 0, usaOutra = !opcoes[preferida];
     const motivo = Math.max(0, outra().findIndex(([n]) => n === (r?.quem === p.id ? r.motivo : retornoDe(p.id)?.motivo)));
     oque.replaceChildren(e('legend', {}, 'O que vai fazer'), ...opcoes.map((o, i) => e('label', { class: 'resposta' }, e('input', { type: 'radio', name: 'oque', value: String(i), checked: i === preferida }), desenho(o.t),
-      e('span', { class: 'oque' }, e('strong', {}, o.oque), e('span', {}, `${p.fim ? `Do plano del${p.fim === 'o' ? 'e' : 'a'}` : 'Da ficha'}, ${duracao(o.min)}`)))),
+      e('span', { class: 'oque' }, e('strong', {}, o.oque), e('span', {}, `${p.fim ? `Do plano del${p.fim === 'o' ? 'e' : 'a'}` : real && o.t.preco !== undefined && !o.t.fase ? 'Do plano' : 'Da ficha'}, ${duracao(o.min)}`)))),
     e('label', { class: 'resposta' }, e('input', { type: 'radio', name: 'oque', value: 'outra', checked: usaOutra }), e('span', { class: 'oque' }, e('strong', {}, 'Outra coisa'), e('span', {}, 'Limpeza, avaliação, revisão'))),
     campo('O quê', listaDe('p-outra', [...outra().map(([n], i) => [String(i), n]), ...(real ? [['livre', 'Escrever outro motivo']] : [])], String(motivo))), ...(livre ? [campo('Motivo', livre)] : []));
     atualiza();

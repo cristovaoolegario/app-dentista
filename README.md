@@ -2,7 +2,7 @@
 
 App para o dentista que atende sozinho ou em consultório pequeno: odontograma, plano de tratamento, retornos e caixa. Ele escreve o que fez no atendimento e a ficha se atualiza.
 
-O nome é provisório. Há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e a [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. O produto está no começo: já dá para entrar e abrir o consultório.
+O nome é provisório. Há a [apresentação](https://cristovaoolegario.github.io/app-dentista/) e a [demonstração](https://cristovaoolegario.github.io/app-dentista/demo/), com pacientes inventados. O produto está no começo: já guarda fichas, odontograma, atendimentos, agenda, retornos e planos com a tabela de preços, mas ainda não está no ar.
 
 ## Ver a apresentação e a demonstração
 
@@ -46,7 +46,7 @@ Abra http://localhost:8080, peça o link e leia-o em http://localhost:8025, que 
 
 Quem separa os consultórios é o Postgres, linha a linha. O servidor liga-se como `app_user`, diz ao banco quem está pedindo, e recusa arrancar como dono das tabelas.
 
-A agenda, os retornos e o odontograma são os mesmos módulos da demonstração, servidos a partir de `site/public/demo`; a lista está em `internal/app/paginas.go`. Só `dados.js` e `enderecos.js` existem dos dois lados, com os mesmos nomes: na demonstração guardam no navegador, no produto enviam um formulário ao servidor. Quem muda um módulo partilhado muda os dois, por isso corra os testes de ambos.
+A agenda, os retornos, os planos e o odontograma são os mesmos módulos da demonstração, servidos a partir de `site/public/demo`; a lista está em `internal/app/paginas.go`. Só `dados.js` e `enderecos.js` existem dos dois lados, com os mesmos nomes: na demonstração guardam no navegador, no produto enviam um formulário ao servidor. Quem muda um módulo partilhado muda os dois, por isso corra os testes de ambos.
 
 ## Testar
 

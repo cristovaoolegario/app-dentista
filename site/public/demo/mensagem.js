@@ -1,7 +1,7 @@
 // A mensagem pronta para o WhatsApp: a pessoa lê, muda o que quiser e só depois manda.
-import { livres, paciente, remetente } from './dados.js';
+import { assinatura, livres, paciente, remetente } from './dados.js';
 import { hoje, hora, nomeDoDia, porExtenso, semana, somaDias } from './datas.js';
-import { emParcelas, reais } from './dinheiro.js';
+import { emParcelas, precoDe, reais } from './dinheiro.js';
 import { e, icone } from './dom.js';
 import { caixinha, campo, painel } from './pecas.js';
 import { lista, maiuscula, tipos } from './tratamentos.js';
@@ -30,9 +30,9 @@ export function textoPlano(p, itens, { desconto = 0, parcelas = 1, comPrecos = t
   const bruto = itens.reduce((t, x) => t + x.preco, 0), final = Math.round((bruto - desconto) * 100) / 100;
   const nome = (t) => (t.nome ?? `${maiuscula(tipos[t.tipo].nome)}${t.dente ? ` do ${t.tipo === 'extracao' && t.dente % 10 === 8 ? 'siso' : 'dente'} ${t.dente}` : ''}`);
   return [`Oi, ${primeiro(p.responsavel?.[1] ?? p.nome)}! Este é ${seu(p, 'plano de tratamento')}:`, '',
-    ...itens.map((t) => `${nome(t)}${comPrecos ? `: ${reais(t.preco)}` : ''}${t.feito ? ` (feit${tipos[t.tipo].fim})` : ''}`), '',
+    ...itens.map((t) => `${nome(t)}${comPrecos ? `: ${precoDe(t.preco)}` : ''}${t.feito ? ` (feit${tipos[t.tipo].fim})` : ''}`), '',
     `${desconto ? `Com desconto de ${reais(desconto)}, fica` : 'Fica'} ${parcelas > 1 ? `${reais(final)} em ${emParcelas(final, parcelas)}` : emParcelas(final, 1)}.`, '',
-    'Qualquer dúvida, me chama aqui.', 'Dra. Lívia'].join('\n');
+    'Qualquer dúvida, me chama aqui.', assinatura.curta].join('\n');
 }
 
 // Três horários de uma hora, em dias e períodos diferentes.

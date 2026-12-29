@@ -1,0 +1,17 @@
+{{template "cabeca-html" "Mais"}}
+<body>
+{{template "lateral" (.Menu "mais")}}
+<div id="tela">
+<header class="cabeca"><div class="nome"><h1>{{.Person}}</h1><p>{{.Clinic}}</p></div></header>
+<main>
+<nav class="cartao lista-do-menu" aria-label="Mais">
+<a class="linha" href="/planos"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.600-7-2-7 3 0 4 2 4 2.600 11 1.800 1 2.200-6 4.400-6s2.600 7 4.400 6c.6-7 2.600-7 2.600-11 0-5-5-4.600-7-3z"/></svg><span class="oque"><strong>Planos</strong><span>{{if .Waiting}}{{.Waiting}} esperando resposta{{else}}Nada esperando resposta{{end}}</span></span>{{template "segue"}}</a>
+</nav>
+<nav class="cartao lista-do-menu" aria-label="Consultório">
+<a class="linha" href="/precos"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8.500 8.500-8 8L4 12zM8.500 8.500h.01"/></svg><span class="oque"><strong>Tabela de preços</strong><span>Preço, tempo e volta</span></span>{{template "segue"}}</a>
+<a class="linha" href="/ajustes"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span class="oque"><strong>Ajustes</strong><span>{{if .NoCRO}}Falta o seu CRO{{else}}Consultório e horário{{end}}</span></span>{{template "segue"}}</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

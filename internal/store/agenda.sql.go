@@ -304,7 +304,7 @@ func (q *Queries) LockAgenda(ctx context.Context) error {
 }
 
 const marksOf = `-- name: MarksOf :many
-select id, patient_id, kind, tooth, faces, material, state, done_on, sessions, planned, started_on, found_on, removed, created_at from treatments where patient_id = any($1::uuid[]) and not removed order by created_at, tooth, kind
+select id, patient_id, kind, tooth, faces, material, state, done_on, sessions, planned, started_on, found_on, removed, created_at, name from treatments where patient_id = any($1::uuid[]) and not removed order by created_at, tooth, kind
 `
 
 func (q *Queries) MarksOf(ctx context.Context, ids []pgtype.UUID) ([]Treatment, error) {
@@ -331,6 +331,7 @@ func (q *Queries) MarksOf(ctx context.Context, ids []pgtype.UUID) ([]Treatment, 
 			&i.FoundOn,
 			&i.Removed,
 			&i.CreatedAt,
+			&i.Name,
 		); err != nil {
 			return nil, err
 		}
