@@ -11,7 +11,7 @@ Atualizado em 28/12/2026.
 | | |
 | --- | --- |
 | Fase | Demonstração completa e no ar; produto começado, ainda só no computador de quem programa |
-| A seguir | Os planos de tratamento guardados de verdade, com a tabela de preços; em paralelo, [validar com dentistas](#validação) |
+| A seguir | O caixa guardado de verdade, com as parcelas dos planos aprovados; em paralelo, [validar com dentistas](#validação) |
 | Meta | Dentistas de verdade experimentarem a demonstração e dizerem o que falta |
 | O que espera por outros | A privacidade e os termos precisam da revisão de um advogado |
 
@@ -19,10 +19,10 @@ Atualizado em 28/12/2026.
 
 1. **Validar com dentistas.** O que eles disserem pode mudar tudo o que vem abaixo.
 2. **Privacidade e termos** na apresentação, assim que um advogado os rever.
-3. **O que a demonstração já mostra**, agora guardado de verdade: agenda e retornos já estão; seguem-se planos, caixa e documentos.
+3. **O que a demonstração já mostra**, agora guardado de verdade: agenda, retornos e planos já estão; seguem-se caixa e documentos.
 4. **Fichas:** questionário de saúde e assinaturas; imagens depois.
 5. **O resto da base do produto.**
-6. **Ajustes, tabela de preços e quem usa.**
+6. **O resto dos ajustes e quem usa.**
 7. **Pôr no ar** e fazer um piloto.
 
 ## O que falta
@@ -75,10 +75,12 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 
 - [x] Nome, CRO, WhatsApp e dias de atendimento ([PR 8](https://github.com/cristovaoolegario/app-dentista/pull/8))
 - [x] Horário e almoço, que definem o que aparece livre na agenda ([PR 11](https://github.com/cristovaoolegario/app-dentista/pull/11))
-- [ ] Endereço, para os documentos
+- [x] Endereço e cidade, que já saem na folha do plano ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
 - [ ] Textos das mensagens: passou da hora, confirmar horário, orçamento sem resposta e pagamento atrasado
-- [ ] Tabela de preços: preço, tempo na agenda e prazo de volta de cada tratamento, e tratamento novo
-- [ ] Mudar um preço não altera os planos já enviados
+- [x] Tabela de preços: preço, tempo na agenda e prazo de volta de cada tratamento, e tratamento novo ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Mudar um preço não altera os planos já enviados; os que o paciente ainda não viu seguem a tabela ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [ ] Prazo de volta no que não se marca num dente, como a manutenção do aparelho; hoje só vale para o que se lê no atendimento
+- [ ] Tratamento novo que se marca num dente, como uma faceta; por enquanto, os que se criam não têm dente
 - [ ] Baixar tudo em planilha e PDF
 
 ### Quem usa
@@ -86,6 +88,20 @@ O que o Conselho Federal de Odontologia recomenda, e o que já temos, está em [
 - [ ] Convidar dentista ou secretária, cada um com o próprio e-mail
 - [ ] Tela da secretária: dia, confirmar amanhã e chamar de volta, sem saúde, odontograma nem atendimentos
 - [ ] Escolher se ela vê o caixa
+
+### Planos
+
+- [x] Montar o plano a partir do que já está por fazer na ficha, com o preço da tabela, desconto e parcelas ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Mandar pelo WhatsApp ou guardar sem mandar, e perguntar a quem ainda não respondeu ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Resposta: aprovou, quer mudar, não quer ou vai pensar; aprovar segue para marcar o horário, e dá para desfazer a aprovação ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Lista do que espera resposta, do aprovado sem horário e do que está em andamento ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Plano na ficha, no atendimento e ao marcar horário ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [x] Folha do plano para imprimir, só com o CRO preenchido ([PR 12](https://github.com/cristovaoolegario/app-dentista/pull/12))
+- [ ] Receber as parcelas; vem com o caixa
+- [ ] Mudar ou encerrar um plano já aprovado; por enquanto, desfaz-se a aprovação ou faz-se outro plano
+- [ ] Mudar o preço de um item só naquele plano
+- [ ] Anotar quando se perguntou por um plano sem resposta
+- [ ] Desfazer logo depois de guardar, como na demonstração
 
 ### Agenda e mensagens
 

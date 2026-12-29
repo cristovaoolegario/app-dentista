@@ -1,15 +1,18 @@
 // A agenda e os retornos no produto: lê o que veio na página e guarda enviando um formulário, que abre a página
 // seguinte. A demonstração tem o seu, com as mesmas funções, que guarda no navegador.
+import { aprovados, situacaoDe } from './contas.js';
 import { dados, monta } from './dados-da-ficha.js';
 import { agora, hoje, somaDias } from './datas.js';
 import { e } from './dom.js';
 import { cabem } from './horarios.js';
+import { centavos } from './dinheiro.js';
 
 export const { abre, fecha, almoco, remetente, pedido, feito, achados } = dados;
 export const real = true;
 
 const gente = Object.fromEntries(Object.values(dados.pacientes).map((p) => [p.id, { ...p, ...monta(p.marcas, p) }]));
 export const paciente = (id) => gente[id];
+export const pacientes = () => Object.values(gente).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 export const pessoas = () => Object.values(gente).map((p) => [p.id, p.nome]);
 
 let enviado = false;
@@ -34,7 +37,11 @@ export const dia = (data = hoje) => dados.agenda.filter((c) => c.data === data);
 export const horario = (cid) => dados.agenda.find((c) => c.id === cid);
 export const proximaConsulta = () => dia().find((c) => !c.atendido && c.situacao !== 'faltou' && !acabou(c));
 export const semRegistro = () => dados.porRegistrar;
-export const porMarcar = (p) => p.tratamentos.filter((t) => !t.feito && !dados.comHorario.includes(t.id));
+// Primeiro o que o paciente já aprovou.
+export function porMarcar(p) {
+  const livre = p.tratamentos.filter((t) => !t.feito && !dados.comHorario.includes(t.id)), ok = aprovados(p);
+  return [...livre.filter((t) => ok.includes(t)), ...livre.filter((t) => !ok.includes(t))];
+}
 
 export function ocupados(data, menos) {
   const este = menos && horario(menos), lista = dados.ocupados[data] ?? [];
@@ -64,4 +71,38 @@ export function chamou(rid, p, texto) {
   if (rid) envia(`/retornos/${rid}/chamou`, { volta: document.body.dataset.tela });
 }
 
-export const naFase = () => []; // ainda não há orçamentos no produto
+/* Planos */
+
+export { naFase } from './contas.js';
+export const consultaDe = (tratamento) => dados.marcados?.[tratamento];
+export function situacao(p, t) {
+  const c = consultaDe(t.id);
+  return situacaoDe(p, t, c, c && porRegistrar(c));
+}
+
+// O rascunho vive só nesta página: guarda-se com o botão.
+const rascunhos = new Map();
+export const rascunho = (nome) => rascunhos.get(nome);
+export const guardaRascunho = (nome, valor) => rascunhos.set(nome, valor);
+export const largaRascunho = (nome) => rascunhos.delete(nome);
+
+export const enviando = () => enviado;
+export function salvaPlano(id, { itens, desconto, parcelas }, fase, texto) {
+  if (fase === 'enviado') chamou(undefined, paciente(id), texto);
+  envia(`/planos/${id}`, { plano: JSON.stringify({
+    itens: itens.map((t) => ({ id: t.id, tipo: t.tipo, dente: t.dente, faces: t.tipo === 'restauracao' ? t.faces : undefined, nome: t.nome, centavos: centavos(t.preco) })),
+    desconto: centavos(desconto), parcelas, enviar: fase === 'enviado',
+  }) });
+}
+export function responde(id, disse, { desconto, parcelas, bruto }, marcar) {
+  envia(`/planos/${id}/resposta`, { plano: paciente(id).aberto.id, disse, marcar, ...(disse === 'aprovou' && { desconto: centavos(desconto), parcelas, total: centavos(bruto) }) });
+}
+export const reabre = (id) => envia(`/planos/${id}/reabrir`, { plano: paciente(id).aprovados.at(-1).id });
+export const marcaFeito = (id, tratamento, feito) => envia(`/planos/${id}/feito`, { tratamento, feito });
+
+/* O que assina a folha e a mensagem */
+
+const casa = dados.consultorio;
+export const assinatura = { curta: casa?.dentista, nome: casa?.dentista, consultorio: casa?.nome };
+export const consultorio = () => casa;
+export const temCRO = () => Boolean(casa?.cro);

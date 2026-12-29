@@ -32,6 +32,7 @@ type clinicView struct {
 	Email      string
 	CRO, Phone string
 	Hours      []field
+	Place      []field // o endereço; no primeiro acesso não se pergunta
 	Weekdays   []weekday
 	Errors     map[string]string // por campo
 }
@@ -68,6 +69,7 @@ func settings(r *http.Request, q *store.Queries) (reply, error) {
 	v := clinicView{frame: frame{Person: me.Name, Clinic: clinic.Name}, Saved: r.URL.Query().Has("salvo"), Email: me.Email,
 		CRO: me.Cro, Phone: formatPhone(clinic.Phone)}
 	v.check(clinic.Weekdays)
+	v.Place = placeFields(clinic.Address, clinic.City)
 	v.Hours = hourFields()
 	for i, minutes := range []pgtype.Int2{{Int16: clinic.Opens, Valid: true}, {Int16: clinic.Closes, Valid: true}, clinic.LunchFrom, clinic.LunchTo} {
 		if minutes.Valid {
@@ -121,6 +123,16 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 			v.Errors["hours"] = "Confira o horário."
 		}
 	}
+	address, city := oneLine(r.PostFormValue("address")), oneLine(r.PostFormValue("city"))
+	if !v.First {
+		v.Place = placeFields(address, city)
+		for i, f := range v.Place {
+			if utf8.RuneCountInString(f.Value) > f.Max {
+				v.Place[i].Error = "Use até " + strconv.Itoa(f.Max) + " letras."
+				v.Errors[f.ID] = v.Place[i].Error
+			}
+		}
+	}
 	if v.Due, err = q.CountDue(r.Context()); err != nil {
 		return nil, err
 	}
@@ -129,7 +141,7 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 	}
 	if err := q.SaveClinic(r.Context(), store.SaveClinicParams{
 		Person: v.Person, Cro: cro, Name: v.Clinic, Phone: phone, Weekdays: days,
-		Opens: hours[0].Int16, Closes: hours[1].Int16, LunchFrom: hours[2], LunchTo: hours[3],
+		Opens: hours[0].Int16, Closes: hours[1].Int16, LunchFrom: hours[2], LunchTo: hours[3], Address: address, City: city,
 	}); err != nil {
 		return nil, err
 	}
@@ -137,6 +149,10 @@ func saveClinic(r *http.Request, q *store.Queries) (reply, error) {
 		return redirect(r, "/hoje"), nil
 	}
 	return redirect(r, "/ajustes?salvo"), nil
+}
+
+func placeFields(address, city string) []field {
+	return []field{{ID: "address", Label: "Endereço", Value: address, Max: 200, Hint: "Sai na folha do plano."}, {ID: "city", Label: "Cidade", Value: city, Max: 80}}
 }
 
 func hourFields() []field {

@@ -355,7 +355,7 @@ func TestFichaCrianca(t *testing.T) {
 		t.Run(strconv.Itoa(width), func(t *testing.T) {
 			t.Parallel()
 			c, _ := openClinic(t)
-			path := create(t, c, form("name", "Davi Rocha", "birth", time.Now().AddDate(-8, 0, 0).Format("02/01/2006"), "guardian", "Renata Rocha", "kinship", "mae"))
+			path := create(t, c, form("name", "Davi Rocha", "birth", time.Now().In(brasilia).AddDate(-8, 0, 0).Format("02/01/2006"), "guardian", "Renata Rocha", "kinship", "mae"))
 			s := signedIn(t, c, width)
 			p := s.p
 			row := func(want string) {

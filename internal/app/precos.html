@@ -1,0 +1,50 @@
+{{define "linha-de-preco" -}}
+<form method="post" action="/precos{{with .ID}}/{{.}}{{end}}" class="mudar-preco formulario" novalidate>
+{{if .Own}}<div class="campo-inteiro"><label class="campo" for="nome">Tratamento</label>
+<input id="nome" name="nome" value="{{.Name}}" maxlength="60" autocomplete="off"{{with .Errors.nome}} aria-invalid="true" aria-describedby="nome-erro"{{end}}>
+{{with .Errors.nome}}<p class="erro" id="nome-erro" role="alert">{{.}}</p>{{end}}</div>
+{{else}}<h2>{{.Name}}</h2>
+{{end}}<div class="lado-a-lado">
+<div><label class="campo" for="preco">Preço{{if .PerTooth}} por dente{{end}}</label>
+<input id="preco" name="preco" value="{{.Price}}" inputmode="decimal" maxlength="14" autocomplete="off" aria-describedby="{{if .Errors.preco}}preco-erro{{else}}preco-dica{{end}}"{{if .Errors.preco}} aria-invalid="true"{{end}}>
+{{with .Errors.preco}}<p class="erro" id="preco-erro" role="alert">{{.}}</p>{{end}}
+{{if not .Errors.preco}}<p class="dica" id="preco-dica">Zero é sem cobrança.</p>{{end}}</div>
+<div><label class="campo" for="min">Tempo na agenda</label>
+<select id="min" name="min">{{range .Minutes}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+{{if .Own}}<input type="hidden" name="volta" value="">
+{{else}}<div><label class="campo" for="volta">Chamar de volta em</label>
+<select id="volta" name="volta">{{range .Recalls}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+{{end}}</div>
+<div class="botoes"><button class="botao principal">Salvar</button><a class="botao" href="/precos">Cancelar</a>
+{{if and .Own .ID}}<button class="botao texto" name="tirar" value="1">Tirar da tabela</button>{{end}}</div>
+</form>
+{{- end}}
+{{template "cabeca-html" "Tabela de preços"}}
+<body>
+{{template "lateral" (.Menu "precos")}}
+<div id="tela">
+<header class="cabeca">
+<a class="voltar so-celular" href="/mais" aria-label="Voltar para Mais">{{template "seta"}}</a>
+<a class="voltar so-pc" href="/planos" aria-label="Voltar para Planos">{{template "seta"}}<span>Planos</span></a>
+<div class="nome"><h1>Tabela de preços</h1><p><span class="so-pc">Mudar um preço não altera os planos já enviados.</span><span class="so-celular">Planos já enviados não mudam</span></p></div>
+<a class="botao principal" href="/precos?novo#tratamento-novo"><span>Novo<span class="so-pc"> tratamento</span></span></a>
+</header>
+<main>
+{{with .Saved}}<p class="salvo" role="status"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>{{.}}</span></p>{{end}}
+{{with .New}}<section class="cartao" id="tratamento-novo"><h2>Tratamento novo</h2>{{template "linha-de-preco" .}}</section>{{end}}
+<div class="cartao precos">
+<div class="preco-da-tabela titulos" aria-hidden="true"><span>Tratamento</span><span>Preço</span><span>Tempo na agenda</span><span>Volta</span></div>
+{{range .Rows}}<div id="p-{{.ID}}"{{if .Editing}} class="a-mudar"{{end}}>
+{{if .Editing}}{{template "linha-de-preco" .}}
+{{else}}<div class="preco-da-tabela"><span class="figura" data-tipo="{{.Kind}}"></span>
+<div class="oque"><strong>{{.Name}}</strong>{{if .PerTooth}} <span>por dente</span>{{end}}</div>
+<strong class="preco">{{with .Price}}R$ {{.}}{{else}}Sem cobrança{{end}}</strong>
+<span class="tempo">{{.Time}}</span><span class="volta">{{.Back}}</span>
+<a class="botao texto" href="/precos?mudar={{.ID}}#p-{{.ID}}" aria-label="Mudar {{.Name}}">Mudar</a></div>
+{{end}}</div>
+{{end}}</div>
+</main>
+</div>
+<script type="module" src="/static/precos.js"></script>
+</body>
+</html>

@@ -704,4 +704,9 @@ type menuView struct {
 	Active string
 }
 
+// InMore diz se, no celular, esta página está dentro de Mais.
+func (m menuView) InMore() bool {
+	return slices.Contains([]string{"planos", "precos", "ajustes", "mais"}, m.Active)
+}
+
 func (f frame) Menu(active string) menuView { return menuView{f, active} }

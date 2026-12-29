@@ -1,16 +1,16 @@
 // Escolhe a tela pelo endereço (#hoje, #agenda/2027-03-10, #paciente/tiago) e desenha-a.
 import { painelMarcar, telaAgenda } from './agenda.js';
 import { telaAtendimento } from './atendimento.js';
-import { telaCaixa } from './caixa.js';
+import { painelReceber, telaCaixa } from './caixa.js';
 import { atrasadas, avisoEm, desfaz, documento, paciente, retornos } from './dados.js';
-import { telaDocumento, telaDocumentos } from './documentos.js';
+import { painelConsultorio, telaDocumento, telaDocumentos } from './documentos.js';
 import { e, icone } from './dom.js';
 import { telaFicha } from './ficha.js';
 import { telaHoje } from './hoje.js';
 import { telaMais } from './mais.js';
 import { abrePasso, acompanha, atualizaPasseio } from './passeio.js';
 import { telaPacientes } from './pacientes.js';
-import { telaFolha, telaNovoPlano, telaPlano, telaPlanos } from './planos.js';
+import { painelNovo, telaFolha, telaNovoPlano, telaPlano, telaPlanos } from './planos.js';
 import { telaRetornos } from './retornos.js';
 import { cabecalho } from './tela.js';
 
@@ -22,12 +22,16 @@ let aqui;
 function tela(endereco) {
   const [area, id, parte] = endereco.split('/');
   if (area === 'paciente' && paciente(id)) return parte === 'atendimento' ? telaAtendimento(id) : telaFicha(id, mostrar);
-  if (area === 'plano' && paciente(id)) return { novo: telaNovoPlano, folha: telaFolha }[parte]?.(id, mostrar) ?? telaPlano(id, mostrar);
+  if (area === 'plano' && paciente(id)) {
+    if (parte === 'novo') return telaNovoPlano(id, mostrar);
+    if (parte === 'folha') return telaFolha(id, mostrar, { cro: () => painelConsultorio(mostrar) });
+    return telaPlano(id, mostrar, { receber: (i) => painelReceber(id, i, mostrar) });
+  }
   if (area === 'documento' && (id === 'novo' || documento(id))) return telaDocumento(id, mostrar);
   switch (area) {
     case 'agenda': return telaAgenda(id, mostrar, (data) => painelMarcar({ quem: 'helena', data }, mostrar));
     case 'pacientes': case 'paciente': return telaPacientes();
-    case 'planos': case 'plano': return telaPlanos(mostrar);
+    case 'planos': case 'plano': return telaPlanos(mostrar, { novo: painelNovo });
     case 'retornos': return telaRetornos(mostrar, (r) => painelMarcar({ rid: r.id }, mostrar));
     case 'caixa': return telaCaixa(mostrar);
     case 'documentos': case 'documento': return telaDocumentos(mostrar);

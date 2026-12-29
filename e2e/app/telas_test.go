@@ -38,6 +38,7 @@ func open(t *testing.T, width int) screen {
 			t.Errorf("consola: %s", m.Text())
 		}
 	})
+	p.OnPageError(func(err error) { t.Errorf("erro na página: %v", err) })
 	return screen{t, p, width}
 }
 
@@ -72,6 +73,7 @@ func (s screen) fill(label, value string) {
 // looks fotografa a tela, se pedirem, e confere a largura, os alvos e os nomes.
 func (s screen) looks(name string) {
 	s.t.Helper()
+	must(s.t, s.p.WaitForLoadState()) // sem os estilos, as medidas não valem
 	if dir := os.Getenv("SHOTS"); dir != "" {
 		_, err := s.p.Screenshot(pw.PageScreenshotOptions{Path: pw.String(filepath.Join(dir, "app-"+strconv.Itoa(s.width)+"-"+name+".png"))})
 		must(s.t, err)

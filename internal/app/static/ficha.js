@@ -4,8 +4,11 @@ import { marcas, pendentes } from './boca.js';
 import { anotacao, dados, monta, nasceram, paraGuardar } from './dados-da-ficha.js';
 import { completa, hora, quando } from './datas.js';
 import { e } from './dom.js';
+import { doPlano, abertos, situacaoDe } from './contas.js';
+import { precoDe } from './dinheiro.js';
+import { novoPlano, planoDe } from './enderecos.js';
 import { desenho, legenda, linha, odontograma, painel, painelTratamento } from './pecas.js';
-import { comecado, detalhe, frase, maiuscula, tipos, titulo } from './tratamentos.js';
+import { comecado, detalhe, feitoEm, frase, maiuscula, tipos, titulo } from './tratamentos.js';
 
 const agora = monta(dados.marcas), chegada = monta(dados.primeiras), form = document.getElementById('marcar');
 const situacoes = [['nao', 'A fazer'], ['sim', 'Feito aqui'], ['antes', 'Já estava assim']];
@@ -104,9 +107,17 @@ function mostrar() {
   if (alvo) document.querySelector(alvo)?.focus({ preventScroll: true });
 }
 
+const plano = doPlano(agora), soltos = falta.filter((t) => t.preco === undefined), feitos = plano.filter((t) => t.feito).length;
+document.getElementById('plano').replaceChildren(...(plano.length ? [
+  e('div', { class: 'titulo' }, e('h2', {}, 'Plano de tratamento'), e('span', {}, agora.aberto ? { novo: 'Ainda não enviado', enviado: 'Esperando resposta' }[agora.aberto.estado] : abertos(plano).length ? `${feitos} de ${plano.length} feitos` : 'Terminado')),
+  ...plano.map((t) => linha(e('span', { class: 'figura' }, desenho(t)), titulo(t), t.feito ? maiuscula(feitoEm(t)) : situacaoDe(agora, t, dados.marcados?.[t.id]), e('strong', { class: 'preco' }, precoDe(t.preco)))),
+  e('p', { class: 'ver' }, e('a', { class: 'botao texto', href: planoDe(dados.id) }, 'Ver o plano'))] : []));
+document.getElementById('plano').hidden = !plano.length;
+document.getElementById('fazer').hidden = plano.length > 0 && !soltos.length;
 document.getElementById('fazer').replaceChildren(
-  e('div', { class: 'titulo' }, e('h2', {}, 'A fazer'), falta.length > 1 && e('span', {}, `${falta.length} tratamentos`)),
-  ...(falta.length ? falta.map((t) => linha(e('span', { class: 'figura' }, desenho(t)), titulo(t),
+  e('div', { class: 'titulo' }, e('h2', {}, plano.length ? 'A fazer, fora do plano' : 'A fazer'), soltos.length > 1 && e('span', {}, `${soltos.length} tratamentos`)),
+  ...(soltos.length ? soltos.map((t) => linha(e('span', { class: 'figura' }, desenho(t)), titulo(t),
     [comecado(t) ? `${t.sessoes.feitas} de ${t.sessoes.total} sessões` : detalhe(t), dados.marcados?.[t.id] ? `marcad${tipos[t.tipo].fim} para ${quando(dados.marcados[t.id].data).replace(/^em /, 'dia ')} às ${hora(dados.marcados[t.id].inicio)}` : `anotado ${quando(t.anotado)}`].filter(Boolean).map((s, i) => (i ? s : maiuscula(s))).join(', ')))
-    : [e('p', { class: 'vazio' }, 'Nada a fazer por agora.')]));
+    : [e('p', { class: 'vazio' }, 'Nada a fazer por agora.')]),
+  ...(agora.aberto ? [] : [e('p', { class: 'ver' }, e('a', { class: 'botao texto', href: novoPlano(dados.id) }, 'Fazer um plano'))]));
 mostrar();

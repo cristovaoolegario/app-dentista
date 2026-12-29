@@ -34,6 +34,19 @@ type Clinic struct {
 	Closes    int16
 	LunchFrom pgtype.Int2
 	LunchTo   pgtype.Int2
+	Address   string
+	City      string
+}
+
+type Installment struct {
+	ID        pgtype.UUID
+	PlanID    pgtype.UUID
+	PatientID pgtype.UUID
+	Number    int16
+	Cents     int32
+	Due       pgtype.Date
+	Removed   bool
+	CreatedAt pgtype.Timestamptz
 }
 
 type LoginToken struct {
@@ -79,6 +92,45 @@ type PatientLog struct {
 	Item      pgtype.UUID
 }
 
+type Plan struct {
+	ID           pgtype.UUID
+	ClinicID     pgtype.UUID
+	PatientID    pgtype.UUID
+	State        string
+	Discount     int32
+	Installments int16
+	SentOn       pgtype.Date
+	ThinkingOn   pgtype.Date
+	ApprovedOn   pgtype.Date
+	DeclinedOn   pgtype.Date
+	CreatedAt    pgtype.Timestamptz
+}
+
+type PlanItem struct {
+	ID          pgtype.UUID
+	PlanID      pgtype.UUID
+	PatientID   pgtype.UUID
+	TreatmentID pgtype.UUID
+	Cents       int32
+	Position    int16
+	Drew        bool
+	Removed     bool
+	CreatedAt   pgtype.Timestamptz
+}
+
+type Price struct {
+	ID        pgtype.UUID
+	ClinicID  pgtype.UUID
+	Kind      string
+	Name      string
+	Cents     int32
+	Minutes   int16
+	Recall    string
+	Position  int16
+	Removed   bool
+	CreatedAt pgtype.Timestamptz
+}
+
 type Recall struct {
 	ID            pgtype.UUID
 	PatientID     pgtype.UUID
@@ -114,6 +166,7 @@ type Treatment struct {
 	FoundOn   pgtype.Date
 	Removed   bool
 	CreatedAt pgtype.Timestamptz
+	Name      string
 }
 
 type User struct {

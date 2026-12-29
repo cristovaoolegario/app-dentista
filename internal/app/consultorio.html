@@ -4,7 +4,7 @@
 {{else}}{{template "lateral" (.Menu "ajustes")}}
 {{end}}<div id="tela">
 <header class="cabeca">
-{{if not .First}}<a class="voltar so-celular" href="/hoje" aria-label="Voltar para Hoje"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>{{end}}
+{{if not .First}}<a class="voltar so-celular" href="/mais" aria-label="Voltar para Mais"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>{{end}}
 <div class="nome"><h1>{{if .First}}Seu consultório{{else}}Ajustes{{end}}</h1>
 <p>{{if .First}}Tudo pode ser mudado depois{{else}}Você entra com {{.Email}}{{end}}</p></div>
 </header>
@@ -28,7 +28,8 @@
 <input id="phone" name="phone" type="tel" value="{{.Phone}}" maxlength="40" autocomplete="tel-national" required{{if .Errors.phone}} aria-invalid="true" aria-describedby="phone-erro"{{end}}>
 {{with .Errors.phone}}<p class="erro" id="phone-erro">{{.}}</p>{{end}}</div>
 </div>
-<fieldset{{if .Errors.weekday}} aria-describedby="weekday-erro"{{end}}>
+{{range .Place}}{{template "campo" .}}
+{{end}}<fieldset{{if .Errors.weekday}} aria-describedby="weekday-erro"{{end}}>
 <legend>Dias de atendimento</legend>
 <div class="opcoes">
 {{range .Weekdays}}<label class="opcao"><input type="checkbox" name="weekday" value="{{.Number}}"{{if .Checked}} checked{{end}}>{{.Name}}</label>

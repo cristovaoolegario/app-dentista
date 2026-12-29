@@ -8,6 +8,10 @@ export const tabela = {
   selante: { preco: 90, min: 45 }, protese: { preco: 1800, min: 120 },
 };
 
+// Os que não têm desenho nos dentes, como a avaliação: { nome, preco, min }. Só o produto os tem.
+export const outros = [];
+export const daTabela = (t) => (t.tipo === 'outro' ? outros.find((o) => o.nome.toLowerCase() === t.nome.toLowerCase()) ?? { min: 60 } : tabela[t.tipo]);
+
 export const tipos = {
   restauracao: { nome: 'restauração', plural: 'restaurações', fim: 'a' },
   canal: { nome: 'canal', plural: 'canais', fim: 'o' },
@@ -17,6 +21,7 @@ export const tipos = {
   limpeza: { nome: 'limpeza', plural: 'limpezas', fim: 'a' },
   implante: { nome: 'implante', plural: 'implantes', fim: 'o' },
   protese: { nome: 'prótese', plural: 'próteses', fim: 'a' },
+  outro: { nome: 'tratamento', plural: 'tratamentos', fim: 'o' },
 };
 export const comDente = ['restauracao', 'canal', 'coroa', 'extracao', 'implante', 'selante'];
 export const comMaterial = ['restauracao', 'coroa'];

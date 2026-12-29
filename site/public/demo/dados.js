@@ -1,10 +1,11 @@
 // O estado da demonstração e tudo o que o muda. Vive na aba do navegador.
 import { aplica } from './boca.js';
-import { agora, hoje, hora, quando, somaDias, somaMeses } from './datas.js';
+import { aprovados, as, naFase, nomeDaParcela, situacaoDe } from './contas.js';
+import { agora, hoje, somaDias, somaMeses } from './datas.js';
 import { centavos, divide, reais, soma } from './dinheiro.js';
 import { comeco } from './exemplos.js';
 import { cabem } from './horarios.js';
-import { comecado, tabela, tipos, titulo } from './tratamentos.js';
+import { comecado, tabela, titulo } from './tratamentos.js';
 
 const chave = 'ficha-do-dentista-2';
 
@@ -95,6 +96,7 @@ export function salvaAtendimento(id, texto, mudancas, retorno, resumo) {
 /* Agenda */
 
 export const abre = 8 * 60 + 30, fecha = 18 * 60, almoco = [12 * 60, 14 * 60], remetente = 'da Dra. Lívia';
+export const assinatura = { curta: 'Dra. Lívia', nome: 'Dra. Lívia Moura', consultorio: 'Lívia Moura Odontologia' };
 export const real = false; // o produto também aceita outros tempos, horas e motivos
 export const aberto = () => true;
 export const porRegistrar = (c) => Boolean(c.atendido && !c.registrado);
@@ -110,8 +112,6 @@ export const comHorario = () => valem().filter((c) => c.retorno && c.data > hoje
 
 export const ocupados = (data, menos) => dia(data).filter((c) => c.id !== menos && c.situacao !== 'faltou').map((c) => [c.inicio, c.min]);
 export const livres = (data, min, menos) => (data < hoje ? [] : cabem(ocupados(data, menos), min, { abre, fecha, almoco, desde: data === hoje ? Math.ceil(agora / 30) * 30 : abre }));
-
-const as = (data, inicio) => `${quando(data).replace(/^em /, 'dia ')}, às ${hora(inicio)}`;
 
 export function marca({ quem, oque, tratamento, data, inicio, min, retorno }) {
   return comDesfazer(`${paciente(quem).nome}: horário marcado para ${as(data, inicio)}`, (s) => {
@@ -162,27 +162,17 @@ export const chamou = (rid) => comDesfazer(semWhats, (s) => { if (rid) s.retorno
 
 /* Planos */
 
-export const doPlano = (p) => p.tratamentos.filter((t) => t.preco !== undefined && t.fase !== 'recusado');
-export const naFase = (p, fase) => doPlano(p).filter((t) => t.fase === fase);
-export const aprovados = (p) => naFase(p, undefined);
-export const total = (p) => (centavos(soma(aprovados(p))) - centavos(p.plano?.desconto ?? 0)) / 100;
-
+export { aprovados, doPlano, naFase, nomeDaParcela, total } from './contas.js';
 export function situacao(p, t) {
-  if (t.feito) return null;
-  const c = consultaDe(t.id), { nome: _, fim } = tipos[t.tipo];
-  if (c?.atendido) return 'Falta registrar o de hoje';
-  if (comecado(t)) return `${t.sessoes.feitas} de ${t.sessoes.total} sessões${c ? `, segue ${quando(c.data)}` : ''}`;
-  if (c) return `Marcad${fim} para ${as(c.data, c.inicio).replace(',', '')}`;
-  if (t.fase) return { novo: 'Ainda não enviado', enviado: `Esperando a resposta${p.responsavel ? p.responsavel[0].replace('com a', ' da').replace('com o', ' do') : ''}`, recusado: 'Não quis por enquanto' }[t.fase];
-  const antes = t.depoisDe && p.tratamentos.find((x) => x.id === t.depoisDe);
-  return antes && !antes.feito ? `Depois d${tipos[antes.tipo].fim} ${tipos[antes.tipo].nome}` : 'Sem horário';
+  const c = consultaDe(t.id);
+  return situacaoDe(p, t, c, c && porRegistrar(c));
 }
 
 export const porMarcar = (p) => aprovados(p).filter((t) => !t.feito && !consultaDe(t.id));
 
 // Troca o que ainda não foi aprovado pelo que está no rascunho.
 export function salvaPlano(id, { itens, desconto, parcelas }, fase) {
-  comDesfazer(fase === 'enviado' ? semWhats : 'Plano guardado', (s) => {
+  return comDesfazer(fase === 'enviado' ? semWhats : 'Plano guardado', (s) => {
     const p = s.pacientes[id];
     p.tratamentos = p.tratamentos.filter((t) => t.feito || !['novo', 'enviado'].includes(t.fase));
     for (const { tipo, dente, faces, preco } of itens) {
@@ -196,28 +186,30 @@ export function salvaPlano(id, { itens, desconto, parcelas }, fase) {
     p.plano = { parcelas: [], ...p.plano, proposta: { desconto, parcelas }, ...(fase === 'enviado' && { enviado: hoje }) };
     delete p.plano.pensando;
     delete s.rascunhos[`plano ${id}`];
+    return true;
   });
 }
 
+// Devolve true: quem chama continua nesta página.
 export function responde(id, resposta, { desconto = 0, parcelas = 1 } = {}) {
   const textos = { aprovou: 'Plano aprovado', pensar: 'Anotado: vai pensar', recusou: 'Anotado: não quer por enquanto' };
-  comDesfazer(textos[resposta], (s) => {
+  return comDesfazer(textos[resposta], (s) => {
     const p = s.pacientes[id], ts = naFase(p, 'enviado');
-    if (resposta === 'pensar') { p.plano.pensando = hoje; return; }
+    if (resposta === 'pensar') { p.plano.pensando = hoje; return true; }
     delete p.plano.pensando;
     delete p.plano.proposta;
-    if (resposta === 'recusou') { for (const t of ts) t.fase = 'recusado'; return; }
+    if (resposta === 'recusou') { for (const t of ts) t.fase = 'recusado'; return true; }
     const valor = (centavos(soma(ts)) - centavos(desconto)) / 100;
     for (const t of ts) delete t.fase;
     p.plano.aprovado = hoje;
     p.plano.desconto = (centavos(p.plano.desconto ?? 0) + centavos(desconto)) / 100;
     p.plano.parcelas.push(...divide(valor, parcelas).map((v, i) => ({ n: i + 1, de: parcelas, valor: v, vence: somaMeses(hoje, i + 1) })));
+    return true;
   });
 }
 
 /* Caixa */
 
-export const nomeDaParcela = (x) => (x.de === 1 ? 'Pagamento único' : `Parcela ${x.n} de ${x.de}`);
 export const parcelaDe = (id, i) => paciente(id)?.plano?.parcelas[i];
 
 export function aReceber() {

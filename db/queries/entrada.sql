@@ -17,8 +17,8 @@ select auth_logout(@session_hash::bytea);
 select email, name, cro from users where id = cur_user();
 
 -- name: MyClinic :one
-select name, phone, weekdays, opens, closes, lunch_from, lunch_to from clinics where id = cur_clinic();
+select name, phone, weekdays, opens, closes, lunch_from, lunch_to, address, city from clinics where id = cur_clinic();
 
 -- name: SaveClinic :exec
 select save_clinic(@person::text, @cro::text, @name::text, @phone::text, @weekdays::int[],
-  @opens::smallint, @closes::smallint, sqlc.narg(lunch_from)::smallint, sqlc.narg(lunch_to)::smallint);
+  @opens::smallint, @closes::smallint, sqlc.narg(lunch_from)::smallint, sqlc.narg(lunch_to)::smallint, @address::text, @city::text);

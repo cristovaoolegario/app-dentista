@@ -52,7 +52,7 @@ update treatments
        done_on = case when $5 = 'feito' then coalesce(done_on, $8::date) end,
        started_on = case when $6::smallint > 0 then coalesce(started_on, $8::date) end,
        removed = $9
- where id = $10 and patient_id = $11 and not removed
+ where id = $10 and patient_id = $11 and not removed and (kind = 'outro') = ($1 = 'outro')
 `
 
 type ChangeTreatmentParams struct {
@@ -101,6 +101,22 @@ type CloseRecallParams struct {
 
 func (q *Queries) CloseRecall(ctx context.Context, arg CloseRecallParams) error {
 	_, err := q.db.Exec(ctx, closeRecall, arg.ID, arg.PatientID)
+	return err
+}
+
+const closeSameRecall = `-- name: CloseSameRecall :exec
+update recalls set closed_on = today()
+ where patient_id = $1 and closed_on is null and why = '' and lower(reason) = lower($2::text)
+`
+
+type CloseSameRecallParams struct {
+	PatientID pgtype.UUID
+	Reason    string
+}
+
+// Combinar de novo a mesma coisa substitui o que estava combinado.
+func (q *Queries) CloseSameRecall(ctx context.Context, arg CloseSameRecallParams) error {
+	_, err := q.db.Exec(ctx, closeSameRecall, arg.PatientID, arg.Reason)
 	return err
 }
 
@@ -297,7 +313,7 @@ func (q *Queries) Recalls(ctx context.Context, patientID pgtype.UUID) ([]Recalls
 }
 
 const treatments = `-- name: Treatments :many
-select id, patient_id, kind, tooth, faces, material, state, done_on, sessions, planned, started_on, found_on, removed, created_at from treatments where patient_id = $1 and not removed order by created_at, tooth, kind
+select id, patient_id, kind, tooth, faces, material, state, done_on, sessions, planned, started_on, found_on, removed, created_at, name from treatments where patient_id = $1 and not removed order by created_at, tooth, kind
 `
 
 func (q *Queries) Treatments(ctx context.Context, patientID pgtype.UUID) ([]Treatment, error) {
@@ -324,6 +340,7 @@ func (q *Queries) Treatments(ctx context.Context, patientID pgtype.UUID) ([]Trea
 			&i.FoundOn,
 			&i.Removed,
 			&i.CreatedAt,
+			&i.Name,
 		); err != nil {
 			return nil, err
 		}

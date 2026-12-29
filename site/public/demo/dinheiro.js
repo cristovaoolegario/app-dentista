@@ -1,5 +1,6 @@
 // Dinheiro: as contas são feitas em centavos, para as parcelas somarem sempre o total.
 export const reais = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s/g, '\u00a0');
+export const precoDe = (n) => (n ? reais(n) : 'Sem cobrança');
 export const centavos = (n) => Math.round(n * 100);
 export const soma = (itens) => itens.reduce((t, x) => t + centavos(x.preco ?? x.valor ?? 0), 0) / 100;
 

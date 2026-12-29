@@ -186,6 +186,7 @@ func apply(ctx context.Context, q *store.Queries, patient pgtype.UUID, list []ch
 type mark struct {
 	ID       string    `json:"id,omitempty"`
 	Kind     string    `json:"tipo"`
+	Name     string    `json:"nome,omitempty"` // só do que não tem desenho
 	Tooth    int16     `json:"dente,omitempty"`
 	Faces    []string  `json:"faces,omitempty"`
 	Material string    `json:"material,omitempty"`
@@ -197,7 +198,7 @@ type mark struct {
 type sessions struct {
 	Done    int16  `json:"feitas"`
 	Planned int16  `json:"total"`
-	Since   string `json:"desde"`
+	Since   string `json:"desde,omitempty"`
 }
 
 // chart é o que o odontograma precisa de saber.
@@ -211,6 +212,8 @@ type chart struct {
 	First    []mark          `json:"primeiras"`
 	FirstDay string          `json:"primeiroDia,omitempty"`
 	Booked   map[string]slot `json:"marcados,omitempty"` // por tratamento, o próximo horário
+	Plans    []planView      `json:"planos,omitempty"`
+	Prices   []price         `json:"precos,omitempty"` // só para registrar: diz quando chamar de volta
 }
 
 // Dos seis aos doze anos convivem os dois tipos de dente.
@@ -229,6 +232,11 @@ func readChart(ctx context.Context, q *store.Queries, p store.Patient, now time.
 	for _, t := range list {
 		v.Marks = append(v.Marks, markOf(t))
 	}
+	plans, err := readPlans(ctx, q, []pgtype.UUID{p.ID})
+	if err != nil {
+		return v, err
+	}
+	v.Plans = plans[v.ID]
 	first, err := q.FirstDay(ctx, p.ID)
 	if err != nil {
 		return v, err
@@ -245,7 +253,7 @@ func readChart(ctx context.Context, q *store.Queries, p store.Patient, now time.
 			return v, fmt.Errorf("ler o primeiro odontograma: %w", err)
 		}
 		v.FirstDay = iso(f.FoundOn)
-		if was.Kind == "limpeza" {
+		if was.Kind == "limpeza" || was.Kind == "outro" {
 			continue
 		}
 		m := mark{Kind: was.Kind, Tooth: was.Tooth, Faces: was.Faces, Material: was.Material, Noted: v.FirstDay}
@@ -258,7 +266,7 @@ func readChart(ctx context.Context, q *store.Queries, p store.Patient, now time.
 }
 
 func markOf(t store.Treatment) mark {
-	m := mark{ID: t.ID.String(), Kind: t.Kind, Tooth: t.Tooth.Int16, Faces: t.Faces, Material: t.Material, Noted: iso(t.FoundOn)}
+	m := mark{ID: t.ID.String(), Kind: t.Kind, Name: t.Name, Tooth: t.Tooth.Int16, Faces: t.Faces, Material: t.Material, Noted: iso(t.FoundOn)}
 	switch t.State {
 	case "feito":
 		m.Done = iso(t.DoneOn)
@@ -304,6 +312,9 @@ func markTeeth(r *http.Request, q *store.Queries, f frame) (reply, error) {
 	}
 	if !ok { // outra pessoa tirou a marca entretanto: mostra a ficha como está
 		return redirect(r, to+"?mudou"), nil
+	}
+	if err := plansFollow(r.Context(), q, p.ID); err != nil {
+		return nil, err
 	}
 	return redirect(r, to+"?marcado&dente="+strconv.Itoa(int(c.Teeth[0].Tooth))), nil
 }
